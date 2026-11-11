@@ -1,0 +1,36 @@
+// 版本信息和应用程序清单。发布前把 CompanyName 和 LegalCopyright 换成真实内容：
+// 版本信息完整、与实际发布方一致的程序，更不容易被安全软件当成可疑文件。
+#pragma code_page(65001)
+#include <winver.h>
+
+// 24 即 RT_MANIFEST
+1 24 "app.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 0,1,0,0
+PRODUCTVERSION 0,1,0,0
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "CompanyName", "YOUR COMPANY NAME"
+            VALUE "FileDescription", "EnvDoctor environment diagnostic tool"
+            VALUE "FileVersion", "0.1.0.0"
+            VALUE "InternalName", "envdoctor"
+            VALUE "LegalCopyright", "Copyright (C) YOUR COMPANY NAME"
+            VALUE "OriginalFilename", "envdoctor.exe"
+            VALUE "ProductName", "EnvDoctor"
+            VALUE "ProductVersion", "0.1.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x804, 1200
+    END
+END

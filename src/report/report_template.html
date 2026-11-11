@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>EnvDoctor 环境诊断报告</title>
+<style>
+:root{
+  --bg:#f4f6f9;--panel:#ffffff;--text:#1d2330;--muted:#667085;--border:#dde2ea;--accent:#2557d6;
+  --high:#c62828;--high-bg:#fdeaea;--warn:#a55b00;--warn-bg:#fff3de;--info:#1b64a8;--info-bg:#e6f1fb;
+  --ok:#1b7f3b;--ok-bg:#e4f4e9;--mute:#5b6472;--mute-bg:#eceff3;--code-bg:#f0f2f6;--hover:#f2f5fa;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#13161b;--panel:#1b1f26;--text:#e3e6eb;--muted:#98a2b3;--border:#313743;--accent:#7ba4ff;
+    --high:#ff8078;--high-bg:#3b1d1d;--warn:#f0b04a;--warn-bg:#392b10;--info:#6cb6ff;--info-bg:#14283d;
+    --ok:#56d17a;--ok-bg:#12301c;--mute:#aab2bf;--mute-bg:#2a2f38;--code-bg:#242932;--hover:#232934;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.top{padding:14px 20px 4px}
+.top h1{margin:0;font-size:20px}
+.top .sub{color:var(--muted);font-size:13px}
+.toolbar{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;padding:10px 20px 40px;align-items:start}
+main{min-width:0}
+.toc{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px}
+.toc h2{font-size:12px;color:var(--muted);margin:2px 6px 6px;font-weight:600}
+.toc a{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:5px;color:var(--text)}
+.toc a:hover{background:var(--hover);text-decoration:none}
+.toc .cnt{margin-left:auto;font-size:11px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--mute)}
+.dot.ok{background:var(--ok)}.dot.error{background:var(--high)}.dot.timeout{background:var(--warn)}.dot.missing{background:var(--border)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:14px;min-width:0}
+.card h2{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3{margin:16px 0 6px;font-size:14px;color:var(--muted)}
+.muted{color:var(--muted)}
+.mono,.path,pre,.hex{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.path{word-break:break-all}
+pre{background:var(--code-bg);padding:8px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;max-height:480px;overflow:auto}
+pre.mini{margin:0;padding:4px 6px;max-height:160px}
+.badge{display:inline-block;padding:0 7px;border-radius:10px;font-size:12px;line-height:19px;max-width:100%;border:1px solid transparent;margin:1px 3px 1px 0}
+.b-high{background:var(--high-bg);color:var(--high);border-color:var(--high)}
+.b-warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.b-info{background:var(--info-bg);color:var(--info);border-color:var(--info)}
+.b-ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.b-mute{background:var(--mute-bg);color:var(--mute)}
+.b-strong{font-weight:700;background:var(--high);color:var(--bg);border-color:var(--high)}
+.notice{padding:8px 10px;border-radius:6px;margin:8px 0;border-left:4px solid var(--mute);background:var(--mute-bg)}
+.notice.n-high{border-color:var(--high);background:var(--high-bg)}
+.notice.n-warn{border-color:var(--warn);background:var(--warn-bg)}
+.notice.n-info{border-color:var(--info);background:var(--info-bg)}
+.notice.n-ok{border-color:var(--ok);background:var(--ok-bg)}
+.notice ul{margin:4px 0 0 18px;padding:0}
+.empty{color:var(--muted);padding:6px 2px}
+.ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 14px;margin:0}
+.ov div{min-width:0}
+.ov .k{font-size:12px;color:var(--muted)}
+.ov .v{font-weight:600}
+dl.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 14px;margin:6px 0}
+dl.kv dt{color:var(--muted)}
+dl.kv dd{margin:0;min-width:0}
+dd.k-high{color:var(--high);font-weight:600}dd.k-warn{color:var(--warn);font-weight:600}
+.vlist div{padding:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.btn{font:inherit;font-size:12px;padding:3px 10px;border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:6px;cursor:pointer}
+.btn:hover{background:var(--hover)}
+.btn.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.finding{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:8px 10px;margin:6px 0;border-radius:6px;border-left:4px solid var(--mute);background:var(--mute-bg)}
+.finding.f-high{border-color:var(--high);background:var(--high-bg)}
+.finding.f-warn{border-color:var(--warn);background:var(--warn-bg)}
+.finding.f-info{border-color:var(--info);background:var(--info-bg)}
+.finding .ft{font-weight:600}
+.finding .fd{grid-column:2;white-space:pre-wrap;color:var(--text);opacity:.85;font-size:13px}
+.finding .fa{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
+.tbl{margin:6px 0}
+.tbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:5px}
+.tfilter{font:inherit;padding:3px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);min-width:160px;max-width:100%}
+.tgl{font-size:12px;display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+.tcount{font-size:12px}
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:6px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:4px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+th{background:var(--code-bg);font-size:12px;color:var(--muted);white-space:nowrap;position:sticky;top:0}
+th.sortable{cursor:pointer;user-select:none}
+th .arrow{font-size:10px;margin-left:3px}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{filter:brightness(.97)}
+tr.r-high td{background:var(--high-bg)}tr.r-warn td{background:var(--warn-bg)}tr.r-info td{background:var(--info-bg)}tr.r-dim td{color:var(--muted)}
+tr.r-high td:first-child{box-shadow:inset 4px 0 var(--high)}tr.r-warn td:first-child{box-shadow:inset 4px 0 var(--warn)}tr.r-info td:first-child{box-shadow:inset 4px 0 var(--info)}
+td.nw{white-space:nowrap}
+.file .file-meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px}
+.file .vendor{margin-right:6px;font-size:12px}
+.file .fx{font-size:11px;color:var(--muted)}
+details.proc{border:1px solid var(--border);border-radius:6px;margin:8px 0;padding:6px 10px;background:var(--panel)}
+details.proc>summary{cursor:pointer;font-weight:600}
+details.fold>summary{cursor:pointer;color:var(--accent);margin:6px 0}
+.bar{height:6px;background:var(--mute-bg);border-radius:3px;min-width:60px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--info)}
+.bar.low span{background:var(--high)}
+.chain{margin:4px 0}
+.chain .lvl{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px;padding:3px 0;border-bottom:1px dashed var(--border)}
+.chain .lvl:last-child{border-bottom:0}
+.step-cell.fail{font-weight:700;color:var(--high)}
+.sechead-meta{font-size:12px;color:var(--muted);font-weight:400}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr);padding:8px 10px 30px}
+  .toc{position:static;max-height:none}
+  .toc nav{display:flex;flex-wrap:wrap;gap:2px 6px}
+  .top{padding:12px 10px 0}
+  dl.kv{grid-template-columns:minmax(0,1fr)}
+}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--text:#000;--muted:#444;--border:#bbb;--code-bg:#f2f2f2}
+  body{font-size:11px}
+  .toc,.toolbar,.tbar,.btn,.tgl{display:none!important}
+  .layout{display:block;padding:0}
+  .card{break-inside:auto;border-color:#999}
+  tr{break-inside:avoid}
+  .tablewrap{overflow:visible}
+  th{position:static}
+  pre{max-height:none}
+}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:20px">正在渲染报告……（需要启用 JavaScript）</p></div>
+<script id="report-data" type="application/json">__ENVDOCTOR_REPORT_JSON__</script>
+<script>
+(function () {
+'use strict';
+
+/* ================= 取值辅助：任何字段缺失或为 null 都不报错 ================= */
+function isObj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+function A(v) { return Array.isArray(v) ? v : []; }
+function O(v) { return isObj(v) ? v : {}; }
+function S(v) {
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'string') return v;
+  if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+  try { return JSON.stringify(v); } catch (e) { return String(v); }
+}
+function N(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
+function P(o) {
+  var cur = o;
+  for (var i = 1; i < arguments.length; i++) {
+    if (cur === null || cur === undefined || typeof cur !== 'object') return undefined;
+    cur = cur[arguments[i]];
+  }
+  return cur;
+}
+function base(p) { var s = S(p); var i = Math.max(s.lastIndexOf('\\'), s.lastIndexOf('/')); return i >= 0 ? s.slice(i + 1) : s; }
+function fmtMs(v) { return typeof v === 'number' && isFinite(v) ? (v >= 100 ? v.toFixed(0) : v.toFixed(1)) + ' ms' : '—'; }
+function fmtBytes(n) {
+  if (typeof n !== 'number' || !isFinite(n)) return '—';
+  var u = ['B', 'KB', 'MB', 'GB', 'TB'], i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return (i === 0 ? String(n) : n.toFixed(n >= 100 ? 0 : 1)) + ' ' + u[i];
+}
+function fmtUptime(m) {
+  if (typeof m !== 'number' || !isFinite(m)) return '—';
+  var d = Math.floor(m / 1440), hr = Math.floor(m % 1440 / 60), mi = Math.floor(m % 60);
+  return (d ? d + ' 天 ' : '') + (d || hr ? hr + ' 小时 ' : '') + mi + ' 分钟';
+}
+function cmp(a, b) {
+  if (typeof a === 'number' && typeof b === 'number') return a - b;
+  return String(a).localeCompare(String(b));
+}
+
+/* ================= DOM 构造：数据一律走 textContent / createTextNode ================= */
+function add(parent, c) {
+  if (c === null || c === undefined || c === false) return;
+  if (Array.isArray(c)) { for (var i = 0; i < c.length; i++) add(parent, c[i]); return; }
+  if (typeof c === 'object' && typeof c.nodeType === 'number') { parent.appendChild(c); return; }
+  parent.appendChild(document.createTextNode(String(c)));
+}
+function h(tag, cls) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  for (var i = 2; i < arguments.length; i++) add(e, arguments[i]);
+  return e;
+}
+function badge(text, kind, title) {
+  var b = h('span', 'badge b-' + (kind || 'mute'), S(text));
+  if (title) b.title = S(title);
+  return b;
+}
+function mono(t) { return h('span', 'mono', S(t)); }
+function muted(t) { return h('span', 'muted', t); }
+function notice(kind, content) { return h('div', 'notice n-' + kind, content); }
+function boolBadge(v, goodTrue, tTrue, tFalse) {
+  if (v === true) return badge(tTrue || '是', goodTrue === true ? 'ok' : (goodTrue === false ? 'warn' : 'mute'));
+  if (v === false) return badge(tFalse || '否', goodTrue === true ? 'warn' : (goodTrue === false ? 'ok' : 'mute'));
+  return badge('—', 'mute');
+}
+function fmtVal(v) {
+  if (v === null || v === undefined) return muted('—');
+  if (typeof v === 'boolean') return badge(v ? '是' : '否', 'mute');
+  if (Array.isArray(v)) {
+    if (!v.length) return muted('（空）');
+    var d = h('div', 'vlist');
+    for (var i = 0; i < v.length; i++) d.appendChild(h('div', null, S(v[i])));
+    return d;
+  }
+  if (isObj(v)) return h('pre', 'mini', S(JSON.stringify(v, null, 1)));
+  return S(v);
+}
+function kv(rows) {
+  var dl = h('dl', 'kv');
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (!r) continue;
+    dl.appendChild(h('dt', null, r[0]));
+    dl.appendChild(h('dd', r[2] || null, r[1]));
+  }
+  return dl;
+}
+function kvObject(obj, clsFn) {
+  var rows = [];
+  var keys = Object.keys(O(obj));
+  for (var i = 0; i < keys.length; i++) rows.push([keys[i], fmtVal(obj[keys[i]]), clsFn ? clsFn(keys[i], obj[keys[i]]) : null]);
+  return rows.length ? kv(rows) : muted('（无内容）');
+}
+function sub(title, node) { return h('div', null, h('h3', null, title), node); }
+
+/* ================= FileRecord 紧凑显示 ================= */
+function fileCell(f) {
+  if (!isObj(f)) return muted('（无文件信息）');
+  var w = h('div', 'file');
+  w.appendChild(h('div', 'path', S(f.path) || '（无路径）'));
+  var m = h('div', 'file-meta');
+  if (f.exists === false) m.appendChild(badge('文件不存在', 'mute'));
+  var vendor = S(f.vendor) || S(f.company);
+  if (vendor) m.appendChild(h('span', 'vendor', vendor));
+  var sig = O(f.sig), st = S(sig.status);
+  var sigTip = (S(sig.signer) ? '签名者：' + S(sig.signer) : '') + (sig.catalog === true ? '（编录签名）' : '');
+  if (st === 'valid') m.appendChild(badge('签名有效', 'ok', sigTip));
+  else if (st === 'invalid') m.appendChild(badge('签名无效', 'high', sigTip));
+  else if (st === 'unsigned') m.appendChild(badge('未签名', 'warn'));
+  else if (st === 'error') { if (f.exists !== false) m.appendChild(badge('签名无法验证', 'mute', S(sig.code))); }
+  else if (st) m.appendChild(badge(st, 'mute'));
+  if (f.is_microsoft === true) m.appendChild(badge('微软', 'ok'));
+  if (S(f.security_vendor)) m.appendChild(badge('安全软件：' + S(f.security_vendor), 'strong'));
+  if (S(f.installed_product)) m.appendChild(badge('属于 ' + S(f.installed_product), 'info'));
+  w.appendChild(m);
+  var extra = [S(f.description), S(f.version) ? 'v' + S(f.version) : '', S(f.company) !== vendor ? S(f.company) : '']
+    .filter(function (x) { return x; }).join(' · ');
+  if (extra) w.appendChild(h('div', 'fx', extra));
+  return w;
+}
+
+/* ================= 表格：过滤、排序、折叠 ================= */
+var allTables = [];
+function table(o) {
+  var rows = A(o.rows).filter(isObj);
+  var cols = o.cols, limit = o.limit || 15, toggles = o.toggles || [];
+  var box = h('div', 'tbl');
+  if (!rows.length) { box.appendChild(h('div', 'empty', o.empty || '（无数据）')); return box; }
+  var state = { q: '', expanded: false, sort: -1, dir: 1, tg: toggles.map(function (t) { return !!t.on; }) };
+  var input = h('input', 'tfilter');
+  input.type = 'search'; input.placeholder = '过滤（匹配任意字段）'; input.setAttribute('aria-label', '过滤表格');
+  var count = h('span', 'tcount muted');
+  var more = h('button', 'btn'); more.type = 'button';
+  var bar = h('div', 'tbar');
+  var needBar = rows.length > 5 || toggles.length > 0 || o.filter === true;
+  if (needBar) bar.appendChild(input);
+  toggles.forEach(function (t, j) {
+    var cb = h('input'); cb.type = 'checkbox'; cb.checked = state.tg[j];
+    cb.addEventListener('change', function () { state.tg[j] = cb.checked; apply(); });
+    bar.appendChild(h('label', 'tgl', cb, t.label));
+  });
+  bar.appendChild(count); bar.appendChild(more);
+  if (needBar) box.appendChild(bar);
+
+  var thead = h('thead'), trh = h('tr'), arrows = [];
+  cols.forEach(function (c, ci) {
+    var th = h('th', c.k ? 'sortable' : null, c.t);
+    var ar = h('span', 'arrow'); arrows.push(ar); th.appendChild(ar);
+    if (c.k) th.addEventListener('click', function () { sortBy(ci); });
+    trh.appendChild(th);
+  });
+  thead.appendChild(trh);
+  var tbody = h('tbody');
+  var items = rows.map(function (row, i) {
+    var cls = '';
+    try { cls = o.rowCls ? (o.rowCls(row) || '') : ''; } catch (e) { cls = ''; }
+    var tr = h('tr', cls);
+    cols.forEach(function (c) {
+      var content;
+      try { content = c.r(row, i); } catch (e) { content = muted('（渲染出错）'); }
+      tr.appendChild(h('td', c.c || null, content));
+    });
+    var text = '';
+    try { text = JSON.stringify(row).toLowerCase(); } catch (e) { text = ''; }
+    tbody.appendChild(tr);
+    return { row: row, tr: tr, text: text, idx: i };
+  });
+  var order = items.slice();
+  function sortBy(ci) {
+    if (state.sort === ci) state.dir = -state.dir; else { state.sort = ci; state.dir = 1; }
+    var k = cols[ci].k;
+    var keyed = order.map(function (it) { var v; try { v = k(it.row); } catch (e) { v = ''; } return { it: it, v: v === undefined || v === null ? '' : v }; });
+    keyed.sort(function (a, b) { var r = cmp(a.v, b.v) * state.dir; return r || (a.it.idx - b.it.idx); });
+    order = keyed.map(function (x) { return x.it; });
+    order.forEach(function (it) { tbody.appendChild(it.tr); });
+    arrows.forEach(function (ar, i) { ar.textContent = i === ci ? (state.dir > 0 ? '▲' : '▼') : ''; });
+    apply();
+  }
+  function apply() {
+    var q = state.q.toLowerCase(), matched = 0, shown = 0, unlimited = state.expanded || q !== '';
+    order.forEach(function (it) {
+      var ok = q === '' || it.text.indexOf(q) >= 0;
+      for (var j = 0; ok && j < toggles.length; j++) {
+        if (state.tg[j]) { try { ok = !!toggles[j].test(it.row); } catch (e) { ok = true; } }
+      }
+      if (ok) matched++;
+      var vis = ok && (unlimited || matched <= limit);
+      if (vis) shown++;
+      it.tr.hidden = !vis;
+    });
+    count.textContent = '显示 ' + shown + ' / 共 ' + rows.length + (matched !== rows.length ? '（匹配 ' + matched + '）' : '');
+    if (matched > limit && q === '') { more.hidden = false; more.textContent = state.expanded ? '收起' : '展开全部 ' + matched + ' 行'; }
+    else more.hidden = true;
+  }
+  input.addEventListener('input', function () { state.q = input.value; apply(); });
+  more.addEventListener('click', function () { state.expanded = !state.expanded; apply(); });
+  allTables.push({ expand: function () { state.expanded = true; apply(); } });
+  var wrap = h('div', 'tablewrap', h('table', null, thead, tbody));
+  box.appendChild(wrap);
+  apply();
+  return box;
+}
+function rowByLevel(lv) { return lv ? 'r-' + lv : ''; }
+
+/* ================= 页面框架 ================= */
+var LEVELS = { high: { zh: '高', order: 0 }, warn: { zh: '警告', order: 1 }, info: { zh: '提示', order: 2 } };
+function levelOf(f) { return LEVELS[f.level] ? f.level : 'info'; }
+
+function renderOverview(report) {
+  var card = h('section', 'card'); card.id = 'overview';
+  card.appendChild(h('h2', null, '机器概况'));
+  var sys = P(report, 'sections', 'system');
+  var d = isObj(sys) && isObj(sys.data) ? sys.data : null;
+  var os = O(d && d.os);
+  function cell(k, v) { return h('div', null, h('div', 'k', k), h('div', 'v', v)); }
+  var g = h('div', 'ov');
+  if (d) {
+    var osText = [S(os.product_name), S(os.display_version), os.build_number !== undefined ? 'build ' + S(os.build_number) + (os.ubr !== undefined && os.ubr !== null ? '.' + S(os.ubr) : '') : '', S(os.arch)].filter(function (x) { return x; }).join(' ');
+    g.appendChild(cell('计算机名', S(d.computer_name) || '—'));
+    g.appendChild(cell('用户', (S(d.domain) ? S(d.domain) + '\\' : '') + (S(d.user_name) || '—')));
+    g.appendChild(cell('系统版本', osText || '—'));
+    g.appendChild(cell('管理员权限', d.elevated === true ? badge('管理员', 'ok') : (d.elevated === false ? badge('非管理员（部分数据可能缺失）', 'warn') : badge('未知', 'mute'))));
+    g.appendChild(cell('远程会话', d.remote_session === true ? badge('是', 'warn') : (d.remote_session === false ? '否' : '—')));
+  } else {
+    g.appendChild(cell('系统信息', badge('报告中没有 system 段，或该段采集失败', 'warn')));
+  }
+  g.appendChild(cell('报告生成时间', S(report.generated_at) || '—'));
+  g.appendChild(cell('命令', S(report.command) + (A(report.arguments).length ? ' ' + A(report.arguments).map(S).join(' ') : '')));
+  g.appendChild(cell('工具', S(P(report, 'tool', 'name')) + ' ' + S(P(report, 'tool', 'version'))));
+  card.appendChild(g);
+  return card;
+}
+
+function secLink(key) { return /^[a-z_]+$/.test(key) ? '#sec-' + key : null; }
+
+function renderFindings(report, sectionTitles) {
+  var card = h('section', 'card'); card.id = 'findings';
+  var list = A(report.findings).filter(isObj).map(function (f, i) { return { f: f, i: i }; });
+  list.sort(function (a, b) { return (LEVELS[levelOf(a.f)].order - LEVELS[levelOf(b.f)].order) || (a.i - b.i); });
+  var counts = { high: 0, warn: 0, info: 0 };
+  list.forEach(function (x) { counts[levelOf(x.f)]++; });
+  var head = h('h2', null, '发现（' + list.length + '）');
+  card.appendChild(head);
+  if (!Array.isArray(report.findings)) { card.appendChild(notice('warn', '报告里没有 findings 数据。')); return card; }
+  if (!list.length) { card.appendChild(notice('ok', '没有发现需要关注的项目。')); return card; }
+  var chips = h('div', 'chips'), active = null, nodes = [];
+  function applyFilter() {
+    nodes.forEach(function (n) { n.el.hidden = !(active === null || n.lv === active); });
+  }
+  function chip(label, lv) {
+    var b = h('button', 'btn', label); b.type = 'button';
+    b.addEventListener('click', function () {
+      active = (active === lv) ? null : lv;
+      chipEls.forEach(function (c) { c.el.className = 'btn' + (c.lv === active ? ' on' : ''); });
+      applyFilter();
+    });
+    chipEls.push({ el: b, lv: lv });
+    chips.appendChild(b);
+  }
+  var chipEls = [];
+  ['high', 'warn', 'info'].forEach(function (lv) { chip(LEVELS[lv].zh + ' ' + counts[lv], lv); });
+  card.appendChild(chips);
+  list.forEach(function (x) {
+    var f = x.f, lv = levelOf(f);
+    var title = h('div', 'ft', S(f.title));
+    if (S(f.area)) title.appendChild(h('span', 'fa', S(f.area)));
+    var key = S(f.section), href = secLink(key);
+    if (href && sectionTitles[key]) {
+      var a = h('a', 'fa', '→ ' + sectionTitles[key]); a.setAttribute('href', href); title.appendChild(a);
+    }
+    var el = h('div', 'finding f-' + lv, badge(LEVELS[lv].zh, lv), title);
+    if (S(f.detail)) el.appendChild(h('div', 'fd', S(f.detail)));
+    nodes.push({ el: el, lv: lv });
+    card.appendChild(el);
+  });
+  return card;
+}
+
+/* ================= 各段呈现 ================= */
+function isNonMs(it) { return !(isObj(it.file) && it.file.is_microsoft === true); }
+function hasSec(file) { return isObj(file) && !!S(file.security_vendor); }
+
+function rSystem(d) {
+  var os = O(d.os), box = h('div');
+  box.appendChild(kv([
+    ['操作系统', [S(os.product_name), S(os.display_version), S(os.edition)].filter(function (x) { return x; }).join(' ') || '—'],
+    ['版本号', S(os.major) + '.' + S(os.minor) + ' build ' + S(os.build_number) + (os.ubr !== undefined && os.ubr !== null ? '.' + S(os.ubr) : '') + ' ' + S(os.arch)],
+    ['用户 / 域', (S(d.user_name) || '—') + ' / ' + (S(d.domain) || '—') + (d.domain_joined === true ? '（已加入域）' : '')],
+    ['管理员', boolBadge(d.elevated, true, '是', '否')],
+    ['远程会话', boolBadge(d.remote_session)],
+    ['安全启动', d.secure_boot === null || d.secure_boot === undefined ? muted('未知') : boolBadge(d.secure_boot, true, '开启', '关闭')],
+    ['代码页 / 区域', S(d.acp) + ' / ' + S(d.locale)],
+    ['时区', S(d.timezone) || '—'],
+    ['开机时长', fmtUptime(d.uptime_minutes)],
+    ['内存 / CPU', fmtBytes(N(d.memory_mb) * 1048576) + ' / ' + S(d.cpu_count) + ' 核 ' + S(d.cpu_name)],
+    ['工具路径', mono(d.tool_path)]
+  ]));
+  box.appendChild(sub('磁盘卷', table({
+    rows: d.volumes, empty: '（没有卷信息）',
+    cols: [
+      { t: '卷', r: function (v) { return mono(v.root); } },
+      { t: '类型', r: function (v) { return S(v.type); } },
+      { t: '文件系统', r: function (v) { return S(v.fs); } },
+      { t: '标签', r: function (v) { return S(v.label); } },
+      { t: '总量', r: function (v) { return N(v.total_gb).toFixed(1) + ' GB'; }, k: function (v) { return N(v.total_gb); } },
+      { t: '可用', c: 'nw', r: function (v) {
+        var t = N(v.total_gb), pct = t > 0 ? Math.max(0, Math.min(100, N(v.free_gb) / t * 100)) : 0;
+        var sp = h('span'); sp.style.width = pct.toFixed(0) + '%'; var b = h('div', 'bar' + (pct < 10 ? ' low' : ''), sp);
+        return [N(v.free_gb).toFixed(1) + ' GB（' + pct.toFixed(0) + '%）', b];
+      }, k: function (v) { return N(v.free_gb); } },
+      { t: '设备', r: function (v) { return mono(v.device); } }
+    ]
+  })));
+  return box;
+}
+
+var CAT_ZH = { antivirus: '杀毒', firewall: '防火墙', antispyware: '反间谍' };
+function rProducts(d) {
+  var box = h('div');
+  if (d.security_center_available === false) box.appendChild(notice('info', '该系统没有 Security Center（常见于服务器版 Windows），无法列出已登记的安全产品。'));
+  box.appendChild(sub('安全中心登记的产品', table({
+    rows: d.security_center, empty: '（安全中心里没有登记任何产品）',
+    cols: [
+      { t: '类别', r: function (p) { return CAT_ZH[S(p.category)] || S(p.category); } },
+      { t: '名称', r: function (p) { return h('strong', null, S(p.name)); } },
+      { t: '启用', r: function (p) { return boolBadge(p.enabled, true, '已启用', '未启用'); } },
+      { t: '定义最新', r: function (p) { return boolBadge(p.up_to_date, true, '最新', '已过期'); } },
+      { t: '状态码', r: function (p) { return mono(p.state_raw); } },
+      { t: '程序', r: function (p) { return h('span', 'path', S(p.exe_path)); } }
+    ],
+    rowCls: function (p) { return p.enabled === true ? 'r-info' : ''; }
+  })));
+  box.appendChild(sub('已安装软件（' + A(d.installed).length + '）', table({
+    rows: d.installed, limit: 20, empty: '（没有已安装软件信息）',
+    toggles: [{ label: '仅安全厂商软件', test: function (p) { return !!S(p.security_vendor); } }],
+    cols: [
+      { t: '名称', r: function (p) { return h('strong', null, S(p.name)); }, k: function (p) { return S(p.name).toLowerCase(); } },
+      { t: '发布者', r: function (p) { return S(p.publisher); }, k: function (p) { return S(p.publisher).toLowerCase(); } },
+      { t: '版本', r: function (p) { return S(p.version); } },
+      { t: '安全厂商', r: function (p) { return S(p.security_vendor) ? badge(p.security_vendor, 'strong') : ''; }, k: function (p) { return S(p.security_vendor); } },
+      { t: '安装目录', r: function (p) { return h('span', 'path', S(p.install_location)); } },
+      { t: '日期', r: function (p) { return S(p.install_date); }, k: function (p) { return S(p.install_date); } },
+      { t: '范围', r: function (p) { return S(p.scope); } }
+    ],
+    rowCls: function (p) { return S(p.security_vendor) ? 'r-warn' : ''; }
+  })));
+  return box;
+}
+
+function rDrivers(d) {
+  var box = h('div');
+  box.appendChild(h('div', 'chips', badge('驱动 ' + S(d.total_drivers), 'mute'), badge('服务 ' + S(d.total_services), 'mute'),
+    badge('已隐藏微软签名项 ' + S(d.microsoft_hidden), 'mute')));
+  var items = A(d.items);
+  box.appendChild(table({
+    rows: items, limit: 15, empty: '（没有列出驱动或服务）',
+    toggles: [{ label: '仅非微软', test: isNonMs }, { label: '仅运行中', test: function (i) { return S(i.state) === 'running'; } }],
+    cols: [
+      { t: '名称', r: function (i) { return [h('strong', null, S(i.name)), S(i.display_name) && S(i.display_name) !== S(i.name) ? h('div', 'fx muted', S(i.display_name)) : null]; }, k: function (i) { return S(i.name).toLowerCase(); } },
+      { t: '类型', r: function (i) { return S(i.kind); }, k: function (i) { return S(i.kind); } },
+      { t: '启动', r: function (i) { return S(i.start); }, k: function (i) { return S(i.start); } },
+      { t: '状态', r: function (i) { return S(i.state) === 'running' ? badge('运行中', 'info') : S(i.state); }, k: function (i) { return S(i.state); } },
+      { t: 'PID', r: function (i) { return S(i.pid); }, k: function (i) { return N(i.pid); } },
+      { t: '映像', r: function (i) { return [fileCell(i.file), S(i.raw_image_path) && !isObj(i.file) ? mono(i.raw_image_path) : null]; } }
+    ],
+    rowCls: function (i) {
+      if (hasSec(i.file)) return 'r-high';
+      var k = S(i.kind);
+      return isNonMs(i) && S(i.state) === 'running' && (k === 'kernel_driver' || k === 'fs_driver') ? 'r-warn' : '';
+    }
+  }));
+  return box;
+}
+
+function mfLevel(f) {
+  var zh = S(f.altitude_class_zh), en = S(f.altitude_class), a = parseFloat(S(f.altitude));
+  if (zh === '加密' || /encrypt/i.test(en) || (a >= 140000 && a < 150000)) return 'high';
+  if (zh === '杀毒' || zh === '行为监控' || zh === '内容筛选' || (a >= 320000 && a < 330000) || (a >= 360000 && a < 390000) || (a >= 260000 && a < 270000)) return 'warn';
+  return 'info';
+}
+function rMinifilters(d) {
+  var rows = A(d.filters).filter(isObj), nonMs = rows.filter(function (f) { return !(isObj(f.file) && f.file.is_microsoft === true); }).length;
+  var box = h('div');
+  box.appendChild(h('div', 'chips', badge('共 ' + rows.length + ' 个', 'mute'), badge('非微软 ' + nonMs, nonMs ? 'warn' : 'ok')));
+  box.appendChild(table({
+    rows: rows, limit: 15, empty: '（没有过滤驱动）',
+    toggles: [{ label: '仅非微软', on: rows.length > 15, test: function (f) { return !(isObj(f.file) && f.file.is_microsoft === true); } }],
+    cols: [
+      { t: '高度', c: 'nw', r: function (f) { return mono(f.altitude); }, k: function (f) { return parseFloat(S(f.altitude)) || 0; } },
+      { t: '类别', r: function (f) { var lv = mfLevel(f); return badge(S(f.altitude_class_zh) || S(f.altitude_class) || '其他', isNonMsF(f) ? lv : 'mute', S(f.altitude_class)); }, k: function (f) { return S(f.altitude_class_zh); } },
+      { t: '名称', r: function (f) { return [h('strong', null, S(f.name)), f.legacy === true ? badge('legacy', 'mute') : null]; }, k: function (f) { return S(f.name).toLowerCase(); } },
+      { t: '实例', r: function (f) { return S(f.instances); }, k: function (f) { return N(f.instances); } },
+      { t: '卷', r: function (f) { return A(f.volumes).map(function (v) { return h('div', 'mono', S(v)); }); } },
+      { t: '文件', r: function (f) { return fileCell(f.file); } }
+    ],
+    rowCls: function (f) { return isNonMsF(f) ? rowByLevel(mfLevel(f)) : 'r-dim'; }
+  }));
+  return box;
+}
+function isNonMsF(f) { return !(isObj(f.file) && f.file.is_microsoft === true); }
+
+function rNetwork(d) {
+  var box = h('div');
+  var wfp = O(d.wfp), callouts = A(wfp.callouts).filter(isObj), provCount = {}, filtCount = {};
+  callouts.forEach(function (c) { var k = S(c.provider_key); provCount[k] = (provCount[k] || 0) + 1; });
+  A(wfp.filters_by_provider).filter(isObj).forEach(function (f) { filtCount[S(f.provider_key)] = N(f.count); });
+  var provName = {};
+  A(wfp.providers).filter(isObj).forEach(function (p) { provName[S(p.key)] = S(p.name); });
+  function thirdWfp(p) { return !/^microsoft/i.test(S(p.name)) && (provCount[S(p.key)] || 0) > 0; }
+  box.appendChild(sub('WFP 提供者（过滤器总数 ' + S(wfp.filter_count) + '）', table({
+    rows: wfp.providers, limit: 12, empty: '（没有 WFP 提供者信息）',
+    cols: [
+      { t: '名称', r: function (p) { return h('strong', null, S(p.name)); }, k: function (p) { return S(p.name).toLowerCase(); } },
+      { t: '服务', r: function (p) { return S(p.service_name); } },
+      { t: 'Callout', r: function (p) { return S(provCount[S(p.key)] || 0); }, k: function (p) { return provCount[S(p.key)] || 0; } },
+      { t: '过滤器', r: function (p) { return S(filtCount[S(p.key)] || 0); }, k: function (p) { return filtCount[S(p.key)] || 0; } },
+      { t: '持久', r: function (p) { return boolBadge(p.persistent); } },
+      { t: '标识', r: function (p) { return mono(p.key); } },
+      { t: '说明', r: function (p) { return S(p.description); } }
+    ],
+    rowCls: function (p) { return thirdWfp(p) ? 'r-warn' : ''; }
+  })));
+  box.appendChild(sub('WFP Callout（' + callouts.length + '）', table({
+    rows: callouts, limit: 10, empty: '（没有 callout）',
+    cols: [
+      { t: '名称', r: function (c) { return S(c.name); }, k: function (c) { return S(c.name).toLowerCase(); } },
+      { t: '提供者', r: function (c) { return S(provName[S(c.provider_key)]) || (c.provider_key ? mono(c.provider_key) : muted('无')); }, k: function (c) { return S(provName[S(c.provider_key)]); } },
+      { t: '层', r: function (c) { return S(c.layer_name) || mono(c.layer); }, k: function (c) { return S(c.layer_name); } },
+      { t: '说明', r: function (c) { return S(c.description); } }
+    ],
+    rowCls: function (c) { return c.provider_key && !/^microsoft/i.test(S(provName[S(c.provider_key)])) ? 'r-warn' : ''; }
+  })));
+  var lsp = O(d.lsp);
+  box.appendChild(sub('Winsock LSP（非微软 ' + S(lsp.non_microsoft) + '）', table({
+    rows: lsp.entries, limit: 12, empty: '（没有 LSP 条目）',
+    cols: [
+      { t: '协议', r: function (e) { return S(e.protocol); } },
+      { t: 'ID', r: function (e) { return S(e.catalog_id); }, k: function (e) { return N(e.catalog_id); } },
+      { t: '类型', r: function (e) { return S(e.kind) + '（链长 ' + S(e.chain_len) + '）'; } },
+      { t: '文件', r: function (e) { return fileCell(e.file); } }
+    ],
+    rowCls: function (e) { return hasSec(e.file) ? 'r-high' : (isObj(e.file) && e.file.is_microsoft === true ? '' : 'r-warn'); }
+  })));
+  var ndis = O(d.ndis);
+  function isMsN(f) { return typeof f.is_ms === 'boolean' ? f.is_ms : /^ms_/i.test(S(f.component_id)); }
+  box.appendChild(sub('NDIS 过滤驱动', table({
+    rows: ndis.filters, limit: 12, empty: '（没有 NDIS 过滤驱动）',
+    cols: [
+      { t: '组件', r: function (f) { return mono(f.component_id); }, k: function (f) { return S(f.component_id); } },
+      { t: '描述', r: function (f) { return S(f.description); } },
+      { t: '类别', r: function (f) { return S(f.filter_class); } },
+      { t: '服务', r: function (f) { return S(f.service); } },
+      { t: 'INF', r: function (f) { return mono(f.inf); } },
+      { t: '微软', r: function (f) { return boolBadge(isMsN(f), true); } }
+    ],
+    rowCls: function (f) { return isMsN(f) ? '' : 'r-warn'; }
+  })));
+  box.appendChild(sub('NDIS 协议', table({
+    rows: ndis.protocols, limit: 8, empty: '（没有 NDIS 协议）',
+    cols: [
+      { t: '组件', r: function (f) { return mono(f.component_id); } },
+      { t: '描述', r: function (f) { return S(f.description); } },
+      { t: '微软', r: function (f) { return boolBadge(isMsN(f), true); } }
+    ],
+    rowCls: function (f) { return isMsN(f) ? '' : 'r-warn'; }
+  })));
+  var fw = O(d.firewall);
+  box.appendChild(sub('Windows 防火墙', h('div', 'chips',
+    ['domain', '域', 'private', '专用', 'public', '公用'].reduce(function (acc, v, i, arr) {
+      if (i % 2 === 0) acc.push(badge(arr[i + 1] + '：' + (fw[v] === true ? '启用' : (fw[v] === false ? '关闭' : '未知')), fw[v] === true ? 'ok' : (fw[v] === false ? 'warn' : 'mute')));
+      return acc;
+    }, []))));
+  var px = O(d.proxy), wi = O(px.wininet), wh = O(px.winhttp), env = O(px.env);
+  var proxied = !!(S(wi.proxy) || S(wi.pac_url) || S(wh.access_type) === 'named' || Object.keys(env).length);
+  box.appendChild(sub('代理配置', h('div', null,
+    proxied ? notice('info', '系统配置了代理，访问网络的程序可能被转发。') : notice('ok', '没有配置代理。'),
+    kv([
+      ['WinINet 自动检测', boolBadge(wi.auto_detect)],
+      ['WinINet PAC', S(wi.pac_url) ? mono(wi.pac_url) : muted('—')],
+      ['WinINet 代理', S(wi.proxy) ? mono(wi.proxy) : muted('—')],
+      ['WinINet 绕过', S(wi.bypass) ? mono(wi.bypass) : muted('—')],
+      ['WinHTTP', S(wh.access_type) + (S(wh.proxy) ? ' ' + S(wh.proxy) : '') + (S(wh.bypass) ? '（绕过 ' + S(wh.bypass) + '）' : '')],
+      ['环境变量', Object.keys(env).length ? kvObject(env) : muted('无')]
+    ]))));
+  box.appendChild(sub('网络适配器', table({
+    rows: d.adapters, limit: 10, empty: '（没有适配器信息）',
+    cols: [
+      { t: '名称', r: function (a) { return [h('strong', null, S(a.name)), h('div', 'fx muted', S(a.description))]; } },
+      { t: '状态', r: function (a) { return S(a.status) === 'up' ? badge('up', 'ok') : badge(S(a.status) || '—', 'mute'); } },
+      { t: '类型', r: function (a) { return S(a.type); } },
+      { t: 'IPv4', r: function (a) { return A(a.ipv4).map(function (x) { return h('div', 'mono', S(x)); }); } },
+      { t: 'IPv6', r: function (a) { return A(a.ipv6).map(function (x) { return h('div', 'mono', S(x)); }); } },
+      { t: 'DNS', r: function (a) { return A(a.dns).map(function (x) { return h('div', 'mono', S(x)); }); } },
+      { t: '网关', r: function (a) { return A(a.gateway).map(function (x) { return h('div', 'mono', S(x)); }); } }
+    ]
+  })));
+  var hosts = O(d.hosts);
+  box.appendChild(sub('hosts 文件（' + S(hosts.count) + ' 条）', h('div', null,
+    S(hosts.path) ? h('div', 'mono muted', S(hosts.path)) : null,
+    A(hosts.entries).length ? h('pre', null, A(hosts.entries).map(S).join('\n')) : muted('没有自定义记录'))));
+  return box;
+}
+
+function rCerts(d) {
+  var box = h('div');
+  box.appendChild(h('div', 'chips', badge('根证书总数 ' + S(d.total_roots), 'mute'), badge('额外根证书 ' + S(d.extra_count), N(d.extra_count) > 0 ? 'warn' : 'ok')));
+  if (N(d.extra_count) === 0 && !A(d.roots).length) box.appendChild(notice('ok', '没有发现不在微软根证书计划里的根证书。'));
+  box.appendChild(table({
+    rows: d.roots, limit: 15, empty: '（没有额外根证书）',
+    cols: [
+      { t: '存储', r: function (r) { return S(r.store); } },
+      { t: '主题', r: function (r) { return [h('strong', null, S(r.subject)), S(r.security_vendor) ? h('div', null, badge('安全软件：' + S(r.security_vendor), 'strong')) : null]; }, k: function (r) { return S(r.subject).toLowerCase(); } },
+      { t: '颁发者', r: function (r) { return S(r.issuer); } },
+      { t: '有效期', c: 'nw', r: function (r) { return S(r.not_before) + ' ~ ' + S(r.not_after); }, k: function (r) { return S(r.not_after); } },
+      { t: 'SHA1', r: function (r) { return mono(r.sha1); } },
+      { t: 'AuthRoot', r: function (r) { return boolBadge(r.in_authroot); } }
+    ],
+    rowCls: function (r) { return S(r.security_vendor) ? 'r-high' : 'r-warn'; }
+  }));
+  return box;
+}
+
+function rInjection(d) {
+  var box = h('div');
+  var appinit = A(d.appinit).filter(isObj), appcert = A(d.appcert_dlls).filter(isObj), ifeo = A(d.ifeo).filter(isObj), sh = O(d.shims);
+  var any = appinit.some(function (a) { return S(a.dlls); }) || appcert.length || ifeo.length || A(sh.custom).length || A(sh.installed_sdb).length;
+  if (!any) box.appendChild(notice('ok', '没有发现 AppInit_DLLs、AppCertDLLs、映像劫持或应用兼容垫片。'));
+  box.appendChild(sub('AppInit_DLLs', table({
+    rows: appinit, empty: '（没有 AppInit 配置）',
+    cols: [
+      { t: '视图', r: function (a) { return S(a.view) + ' 位'; } },
+      { t: 'DLL 列表', r: function (a) { return S(a.dlls) ? h('span', 'path', S(a.dlls)) : muted('（空）'); } },
+      { t: '加载已启用', r: function (a) { return boolBadge(a.load_enabled, false, '已启用', '未启用'); } },
+      { t: '要求签名', r: function (a) { return boolBadge(a.require_signed, true); } },
+      { t: '文件', r: function (a) { return A(a.files).map(fileCell); } }
+    ],
+    rowCls: function (a) { return S(a.dlls) ? (a.load_enabled === true ? 'r-high' : 'r-info') : ''; }
+  })));
+  box.appendChild(sub('AppCertDLLs', table({
+    rows: appcert, empty: '（没有 AppCertDLLs）',
+    cols: [{ t: '名称', r: function (a) { return S(a.name); } }, { t: '文件', r: function (a) { return fileCell(a.file); } }],
+    rowCls: function () { return 'r-high'; }
+  })));
+  box.appendChild(sub('映像文件劫持（IFEO）', table({
+    rows: ifeo, empty: '（没有带 Debugger、VerifierDlls 或 GlobalFlag 的项）',
+    cols: [
+      { t: '映像', r: function (i) { return h('strong', null, S(i.image)); } },
+      { t: '视图', r: function (i) { return S(i.view) + ' 位'; } },
+      { t: 'Debugger', r: function (i) { return S(i.debugger) ? h('span', 'path', S(i.debugger)) : muted('—'); } },
+      { t: 'VerifierDlls', r: function (i) { return S(i.verifier_dlls); } },
+      { t: 'GlobalFlag', r: function (i) { return S(i.global_flag); } }
+    ],
+    rowCls: function (i) { return S(i.debugger) ? 'r-warn' : 'r-info'; }
+  })));
+  box.appendChild(sub('应用兼容垫片', h('div', null,
+    A(sh.custom).length ? h('div', null, '自定义垫片：', A(sh.custom).map(function (x) { return badge(S(x), 'warn'); })) : muted('没有自定义垫片。'),
+    table({
+      rows: sh.installed_sdb, empty: '（没有已安装的 sdb）',
+      cols: [{ t: 'GUID', r: function (s) { return mono(s.guid); } }, { t: '路径', r: function (s) { return h('span', 'path', S(s.path)); } }, { t: '说明', r: function (s) { return S(s.description); } }]
+    }))));
+  return box;
+}
+
+function rPolicy(d) {
+  var box = h('div'), def = O(d.defender);
+  var keyFlags = { RealTimeProtectionEnabled: 1, AntivirusEnabled: 1, BehaviorMonitorEnabled: 1, IsTamperProtected: 1 };
+  box.appendChild(sub('Windows Defender', h('div', null,
+    def.available === false ? notice('info', '这台机器上 Defender 不可用（可能已被第三方安全软件接管或已卸载）。') : null,
+    h('h3', null, '状态'),
+    isObj(def.status) ? kvObject(def.status, function (k, v) { return keyFlags[k] && v === true ? 'k-warn' : null; }) : muted('没有状态数据。'),
+    h('h3', null, '设置'),
+    isObj(def.preferences) ? kvObject(def.preferences, function (k, v) {
+      if (k === 'EnableControlledFolderAccess' && Number(v) === 1) return 'k-high';
+      if (/^Exclusion/.test(k) && A(v).length) return 'k-warn';
+      return null;
+    }) : muted('没有设置数据。'))));
+  var al = O(d.applocker);
+  box.appendChild(sub('AppLocker', h('div', null,
+    al.configured === false ? muted('未配置。') : null,
+    table({
+      rows: al.collections, empty: '（没有规则集合）',
+      cols: [
+        { t: '类型', r: function (c) { return S(c.type); } },
+        { t: '模式', r: function (c) { var e = S(c.enforcement); return e === 'enforce' ? badge('强制', 'warn') : (e === 'audit' ? badge('仅审核', 'info') : badge(e || '未配置', 'mute')); } },
+        { t: '规则数', r: function (c) { return S(c.rule_count); } }
+      ],
+      rowCls: function (c) { return S(c.enforcement) === 'enforce' ? 'r-warn' : ''; }
+    }))));
+  box.appendChild(sub('Device Guard / WDAC', isObj(d.device_guard) ? kvObject(d.device_guard, function (k, v) { return k === 'UsermodeCodeIntegrityPolicyEnforcementStatus' && Number(v) === 2 ? 'k-warn' : null; }) : muted('没有数据。')));
+  var srp = O(d.srp), uac = O(d.uac);
+  box.appendChild(sub('软件限制策略与 UAC', kv([
+    ['SRP 已配置', boolBadge(srp.configured, false)],
+    ['SRP 默认级别', S(srp.default_level) || '—'],
+    ['UAC 启用', boolBadge(uac.enable_lua, true)],
+    ['管理员提示行为', S(uac.consent_admin)]
+  ])));
+  return box;
+}
+
+var CAT_BADGE = { self: ['本体', 'mute'], microsoft: ['微软', 'ok'], third_party: ['第三方', 'warn'], unknown: ['未知', 'high'] };
+function groupHooks(hooked) {
+  var groups = [], idx = {};
+  A(hooked).forEach(function (x) {
+    if (!isObj(x)) return;
+    var key = S(x.target_module);
+    if (!(key in idx)) { idx[key] = groups.length; groups.push({ mod: key, items: [], file: x.target_file }); }
+    groups[idx[key]].items.push(x);
+  });
+  return groups;
+}
+function renderHooks(hk) {
+  var box = h('div');
+  if (!isObj(hk)) return notice('mute', '没有钩子检测结果（使用了 --no-hooks，或无法读取该进程内存）。');
+  var hooked = A(hk.hooked);
+  box.appendChild(h('div', 'chips',
+    badge('已扫描模块：' + A(hk.scanned_modules).map(S).join('、'), 'mute'),
+    badge('检查函数 ' + S(hk.functions_checked), 'mute'),
+    badge('被挂钩 ' + hooked.length, hooked.length ? 'high' : 'ok'),
+    N(hk.modified_unknown) > 0 ? badge('与磁盘不一致但非跳转 ' + S(hk.modified_unknown), 'warn') : null));
+  if (S(hk.error)) box.appendChild(notice('warn', '钩子检测出错：' + S(hk.error)));
+  if (!hooked.length) { if (!S(hk.error)) box.appendChild(notice('ok', '没有发现系统函数被挂钩。')); return box; }
+  var groups = groupHooks(hooked);
+  box.appendChild(table({
+    rows: groups.map(function (g) { return { mod: g.mod, items: g.items, file: g.file }; }), filter: false,
+    cols: [
+      { t: '挂钩来源模块', r: function (g) { return g.mod ? h('span', 'path', g.mod) : badge('私有内存（无模块）', 'high'); } },
+      { t: '函数数', r: function (g) { return S(g.items.length); } },
+      { t: '函数（前 5 个）', r: function (g) { return g.items.slice(0, 5).map(function (x) { return S(x.function); }).join('、') + (g.items.length > 5 ? ' …' : ''); } },
+      { t: '归属', r: function (g) { return fileCell(g.file); } }
+    ],
+    rowCls: function () { return 'r-high'; }
+  }));
+  box.appendChild(h('details', 'fold', h('summary', null, '全部被挂钩函数（' + hooked.length + '）'), table({
+    rows: hooked, limit: 20,
+    cols: [
+      { t: '函数', r: function (x) { return h('strong', null, S(x.module) + '!' + S(x.function)); }, k: function (x) { return S(x.function); } },
+      { t: '类型', r: function (x) { return S(x.kind); } },
+      { t: '原始字节', r: function (x) { return h('span', 'hex', S(x.bytes)); } },
+      { t: '最终目标', r: function (x) { return mono(x.target); } },
+      { t: '目标模块', r: function (x) { return S(x.target_module) ? h('span', 'path', S(x.target_module)) : badge('私有内存', 'high'); }, k: function (x) { return S(x.target_module); } },
+      { t: '目标文件', r: function (x) { return fileCell(x.target_file); } }
+    ],
+    rowCls: function () { return 'r-high'; }
+  })));
+  return box;
+}
+
+function modLevel(m) {
+  var c = S(m.category);
+  if (c !== 'third_party' && c !== 'unknown') return '';
+  return hasSec(m.file) ? 'r-high' : 'r-warn';
+}
+function renderProcess(p, closed) {
+  var mods = A(p.modules).filter(isObj), ms = O(p.module_summary);
+  var tp = N(ms.third_party) + N(ms.unknown);
+  if (!isObj(p.module_summary)) tp = mods.filter(function (m) { return S(m.category) === 'third_party' || S(m.category) === 'unknown'; }).length;
+  var hookN = A(P(p, 'hooks', 'hooked')).length;
+  var det = h('details', 'proc');
+  det.open = !closed;
+  det.appendChild(h('summary', null, S(p.name) || '（未知进程）', ' ', mono('PID ' + S(p.pid)), ' ',
+    p.bitness ? badge(S(p.bitness) + ' 位', 'mute') : null,
+    tp ? badge('第三方/未知模块 ' + tp, 'warn') : null,
+    hookN ? badge('钩子 ' + hookN, 'high') : null,
+    S(p.access_error) ? badge('无法完整检查', 'warn') : null));
+  det.appendChild(kv([
+    ['路径', h('span', 'path', S(p.path) || '—')],
+    ['命令行', S(p.command_line) ? h('span', 'path', S(p.command_line)) : muted('—')],
+    ['PPID / 会话', S(p.ppid) + ' / ' + S(p.session)],
+    ['启动时间', S(p.start_time) || '—'],
+    ['主程序', fileCell(p.file)]
+  ]));
+  if (S(p.access_error)) det.appendChild(notice('warn', S(p.access_error)));
+  det.appendChild(h('div', 'chips',
+    badge('模块 ' + S(isObj(p.module_summary) ? ms.total : mods.length), 'mute'),
+    badge('本体 ' + S(ms.self), 'mute'), badge('微软 ' + S(ms.microsoft), 'ok'),
+    badge('第三方 ' + S(ms.third_party), N(ms.third_party) ? 'warn' : 'mute'),
+    badge('未知 ' + S(ms.unknown), N(ms.unknown) ? 'high' : 'mute'),
+    isObj(p.private_exec) ? badge('私有可执行内存 ' + S(p.private_exec.regions) + ' 块 / ' + fmtBytes(N(p.private_exec.bytes)), N(p.private_exec.regions) ? 'warn' : 'mute') : null));
+  det.appendChild(sub('模块', table({
+    rows: mods, limit: 25, empty: '（没有模块信息）',
+    toggles: [{ label: '仅第三方和未知', on: mods.length > 30, test: function (m) { return S(m.category) === 'third_party' || S(m.category) === 'unknown'; } }],
+    cols: [
+      { t: '基址', c: 'nw', r: function (m) { return mono(m.base); }, k: function (m) { return S(m.base); } },
+      { t: '大小', c: 'nw', r: function (m) { return fmtBytes(m.size); }, k: function (m) { return N(m.size); } },
+      { t: '类别', r: function (m) { var b = CAT_BADGE[S(m.category)] || [S(m.category), 'mute']; return badge(b[0], b[1]); }, k: function (m) { return S(m.category); } },
+      { t: '文件', r: function (m) { return fileCell(m.file); }, k: function (m) { return S(P(m, 'file', 'path')).toLowerCase(); } }
+    ],
+    rowCls: modLevel
+  })));
+  det.appendChild(sub('系统函数钩子', renderHooks(p.hooks)));
+  var un = A(p.unlisted_images);
+  if (un.length) {
+    det.appendChild(sub('未登记的映射镜像（' + un.length + '）', h('div', null,
+      notice('warn', '这些镜像映射在进程里，但不在加载器模块表中，可能是手动映射的注入。'),
+      table({ rows: un, filter: false, cols: [{ t: '基址', r: function (u) { return mono(u.base); } }, { t: '路径', r: function (u) { return h('span', 'path', S(u.path)); } }], rowCls: function () { return 'r-warn'; } }))));
+  }
+  return det;
+}
+function rProcesses(d) {
+  var box = h('div'), q = O(d.query), ps = A(d.processes).filter(isObj);
+  box.appendChild(h('div', 'chips', badge('匹配 ' + S(d.matched) + ' 个进程', 'mute'),
+    A(q.names).length ? badge('名称：' + A(q.names).map(S).join('、'), 'mute') : null,
+    A(q.pids).length ? badge('PID：' + A(q.pids).map(S).join('、'), 'mute') : null));
+  if (!ps.length) { box.appendChild(notice('warn', '没有匹配到进程（进程未运行，或名称/PID 不对）。')); return box; }
+  ps.forEach(function (p) { box.appendChild(renderProcess(p, ps.length > 3)); });
+  return box;
+}
+
+function rCanary(d) {
+  var box = h('div'), children = A(d.children).filter(isObj), injected = A(d.injected);
+  box.appendChild(notice('info', '诱饵子进程是工具自身重新启动的，它的模块只应有工具本体和微软模块。其余模块说明所有新进程都会被加载同样的代码。'));
+  box.appendChild(sub('诱饵子进程', table({
+    rows: children, filter: false, empty: '（没有子进程结果）',
+    cols: [
+      { t: '类型', r: function (c) { return h('strong', null, S(c.kind)); } },
+      { t: '结果', r: function (c) { return boolBadge(c.ok, true, '成功', '失败'); } },
+      { t: '创建耗时', r: function (c) { return fmtMs(c.create_ms); } },
+      { t: '退出码', r: function (c) { return S(c.exit_code); } },
+      { t: '模块', r: function (c) { var s = O(P(c, 'process', 'module_summary')); return isObj(c.process) ? '微软 ' + S(s.microsoft) + ' / 第三方 ' + S(s.third_party) + ' / 未知 ' + S(s.unknown) : muted('—'); } },
+      { t: '错误', r: function (c) { return S(c.error); } }
+    ],
+    rowCls: function (c) { return c.ok === false ? 'r-high' : ''; }
+  })));
+  box.appendChild(sub('被注入的模块', injected.length ? table({
+    rows: injected, filter: false,
+    cols: [
+      { t: '文件', r: function (x) { return fileCell(x.file); } },
+      { t: '出现在', r: function (x) { return A(x.seen_in).map(function (s) { return badge(S(s), 'info'); }); } }
+    ],
+    rowCls: function () { return 'r-high'; }
+  }) : notice('ok', '诱饵进程里没有第三方或未知模块。')));
+  var hf = N(d.hooked_functions);
+  box.appendChild(sub('诱饵进程里的钩子', h('div', null,
+    hf > 0 ? notice('high', S(hf) + ' 个系统函数被挂钩。') : notice('ok', '没有系统函数被挂钩。'),
+    table({
+      rows: d.hook_owners, filter: false,
+      cols: [{ t: '挂钩来源模块', r: function (o) { return S(o.target_module) ? h('span', 'path', S(o.target_module)) : badge('私有内存', 'high'); } }, { t: '函数数', r: function (o) { return S(o.count); } }],
+      rowCls: function () { return 'r-high'; }
+    }))));
+  children.forEach(function (c) {
+    if (isObj(c.process)) {
+      var proc = renderProcess(c.process, true);
+      box.appendChild(h('h3', null, '子进程详情：' + S(c.kind)));
+      box.appendChild(proc);
+    }
+  });
+  return box;
+}
+
+var STEPS = ['create_write', 'read_back', 'mmap_read', 'rename', 'replace_save', 'attributes', 'delete'];
+var STEP_ZH = { create_write: '创建写入', read_back: '读回比对', mmap_read: '内存映射读', rename: '重命名', replace_save: '替换保存', attributes: '属性', delete: '删除' };
+var VERDICT = { match: 'ok', mismatch_random: 'high', mismatch: 'warn', unknown: 'mute', error: 'mute' };
+function rProbeFile(d) {
+  var box = h('div');
+  var vol = O(d.volume);
+  box.appendChild(kv([
+    ['探测目录', S(d.dir) ? mono(d.dir) : muted('未指定')],
+    ['临时工作目录', S(d.work_dir) ? mono(d.work_dir) : muted('—')],
+    ['卷', isObj(d.volume) ? S(vol.fs) + '（' + S(vol.type) + '）' : '—'],
+    ['清理', d.cleanup_ok === false ? badge('清理失败，请手工检查工作目录', 'warn') : boolBadge(d.cleanup_ok, true, '已清理')]
+  ]));
+  var exts = A(d.extensions).filter(isObj);
+  if (exts.length) {
+    var failures = [];
+    exts.forEach(function (e) { A(e.steps).forEach(function (s) { if (isObj(s) && s.ok === false) failures.push({ ext: e.ext, s: s }); }); });
+    box.appendChild(failures.length ? notice('high', '有 ' + failures.length + ' 个文件操作步骤失败，见下方红色单元格和失败清单。') : notice('ok', '所有扩展名的所有步骤都成功。'));
+    var stepNames = STEPS.slice();
+    exts.forEach(function (e) { A(e.steps).forEach(function (s) { if (isObj(s) && stepNames.indexOf(S(s.step)) < 0) stepNames.push(S(s.step)); }); });
+    var cols = [{ t: '扩展名', r: function (e) { return h('strong', null, S(e.ext)); } }];
+    stepNames.forEach(function (n) {
+      cols.push({ t: STEP_ZH[n] || n, r: function (e) {
+        var st = null;
+        A(e.steps).forEach(function (s) { if (isObj(s) && S(s.step) === n) st = s; });
+        if (!st) return muted('—');
+        return st.ok === false ? h('div', 'step-cell fail', '✗ ' + fmtMs(st.ms)) : h('div', 'step-cell', '✓ ' + fmtMs(st.ms));
+      } });
+    });
+    box.appendChild(sub('各扩展名的操作结果', table({
+      rows: exts, filter: false, cols: cols,
+      rowCls: function (e) { return A(e.steps).some(function (s) { return isObj(s) && s.ok === false; }) ? 'r-high' : ''; }
+    })));
+    if (failures.length) {
+      box.appendChild(sub('失败清单', table({
+        rows: failures, filter: false,
+        cols: [
+          { t: '扩展名', r: function (f) { return h('strong', null, S(f.ext)); } },
+          { t: '步骤', r: function (f) { return S(STEP_ZH[S(f.s.step)] || f.s.step); } },
+          { t: '错误码', r: function (f) { return S(f.s.error_code); } },
+          { t: '错误', r: function (f) { return S(f.s.error); } },
+          { t: '详情', r: function (f) { return S(f.s.detail); } }
+        ],
+        rowCls: function () { return 'r-high'; }
+      })));
+    }
+  } else {
+    box.appendChild(notice('mute', '没有做创建/读写类探测（未指定 --dir）。'));
+  }
+  if (isObj(d.small_files)) {
+    var sf = d.small_files;
+    box.appendChild(sub('小文件批量读写', h('div', 'chips',
+      badge(S(sf.count) + ' 个 × ' + S(sf.size) + ' 字节', 'mute'),
+      badge('总耗时 ' + fmtMs(sf.total_ms), 'mute'),
+      badge('平均 ' + fmtMs(sf.avg_ms), N(sf.avg_ms) > 5 ? 'warn' : 'ok'),
+      badge('出错 ' + S(sf.errors), N(sf.errors) ? 'high' : 'ok'))));
+  }
+  box.appendChild(sub('样例文件头检查', table({
+    rows: d.samples, limit: 12, empty: '（没有样例文件）',
+    cols: [
+      { t: '文件', r: function (s) { return [h('div', 'path', S(s.path)), S(s.error) ? h('div', 'fx', S(s.error)) : null]; } },
+      { t: '大小', c: 'nw', r: function (s) { return fmtBytes(s.size); }, k: function (s) { return N(s.size); } },
+      { t: '期望文件头', r: function (s) { return S(s.expected_magic) ? h('span', 'hex', S(s.expected_magic)) : muted('—'); } },
+      { t: '实际文件头', r: function (s) { return [h('div', 'hex', S(s.head_hex)), h('div', 'hex muted', S(s.head_text))]; } },
+      { t: '熵', r: function (s) { return typeof s.entropy === 'number' ? s.entropy.toFixed(2) : '—'; }, k: function (s) { return N(s.entropy); } },
+      { t: '属性', r: function (s) { return [A(s.attributes).map(function (a) { return badge(S(a), S(a) === 'encrypted_efs' ? 'info' : 'mute'); }), A(s.streams).map(function (x) { return h('div', 'fx mono', S(x)); })]; } },
+      { t: '结论', r: function (s) { return badge(S(s.verdict_zh) || S(s.verdict), VERDICT[S(s.verdict)] || 'mute'); }, k: function (s) { return S(s.verdict); } }
+    ],
+    rowCls: function (s) { var v = S(s.verdict); return v === 'mismatch_random' ? 'r-high' : (v === 'mismatch' ? 'r-warn' : ''); }
+  })));
+  return box;
+}
+
+function httpBlock(title, r) {
+  if (!isObj(r)) return null;
+  var box = h('div', 'card');
+  box.style.margin = '8px 0';
+  box.appendChild(h('h3', null, title + ' ', boolBadge(r.ok, true, '成功', '失败')));
+  var hd = O(r.headers);
+  box.appendChild(kv([
+    ['状态码 / 耗时', S(r.status) + ' / ' + fmtMs(r.ms) + ' / ' + fmtBytes(r.bytes)],
+    ['经过的代理', S(r.via_proxy) ? mono(r.via_proxy) : muted('无')],
+    r.ok === false || S(r.error) ? ['错误', S(r.error_code) + ' ' + S(r.error), 'k-high'] : null,
+    Object.keys(hd).length ? ['响应头', kvObject(hd)] : null
+  ]));
+  var tls = r.tls;
+  if (isObj(tls)) {
+    if (tls.intercept_suspected === true) box.appendChild(notice('high', '疑似 HTTPS 解密：证书链的根「' + S(tls.root_subject) + '」在本机受信任，但不在微软根证书计划内。'));
+    box.appendChild(h('div', 'chips', badge(tls.validated === true ? '证书校验通过' : (tls.validated === false ? '证书校验失败' : '校验结果未知'), tls.validated === true ? 'ok' : (tls.validated === false ? 'warn' : 'mute')),
+      tls.root_in_authroot === true ? badge('根在微软根证书计划内', 'ok') : (tls.root_in_authroot === false ? badge('根不在微软根证书计划内', 'high') : null),
+      S(tls.validation_error) ? badge(S(tls.validation_error), 'warn') : null));
+    var chain = A(tls.chain).filter(isObj), n = chain.length;
+    if (n) {
+      var cw = h('div', 'chain');
+      chain.forEach(function (c, i) {
+        var role = i === 0 ? '叶子' : (i === n - 1 ? '根' : '中间 ' + i);
+        cw.appendChild(h('div', 'lvl', h('div', null, badge(role, i === n - 1 && tls.intercept_suspected === true ? 'high' : 'mute')),
+          h('div', null, h('div', null, h('strong', null, S(c.subject))), h('div', 'fx', '颁发者：' + S(c.issuer)),
+            h('div', 'fx', S(c.not_before) + ' ~ ' + S(c.not_after)), h('div', 'fx mono', 'SHA1 ' + S(c.sha1)), S(c.sha256) ? h('div', 'fx mono', 'SHA256 ' + S(c.sha256)) : null)));
+      });
+      box.appendChild(h('div', null, h('div', 'muted', '证书链（叶子在前）'), cw));
+    }
+  }
+  return box;
+}
+function rProbeNet(d) {
+  var box = h('div'), ts = A(d.targets).filter(isObj);
+  if (!ts.length) return notice('mute', '没有网络探测目标（未指定 --url）。');
+  ts.forEach(function (t) {
+    var card = h('div', 'card');
+    var dns = O(t.dns), pf = O(t.proxy_for_url);
+    card.appendChild(h('h3', null, S(t.url)));
+    card.appendChild(kv([
+      ['系统代理决策', isObj(t.proxy_for_url) ? S(pf.mode) + (S(pf.proxy) ? ' ' + S(pf.proxy) : '') + '（来源 ' + S(pf.source) + '，' + fmtMs(pf.ms) + '）' + (S(pf.error) ? ' 错误：' + S(pf.error) : '') : '—'],
+      ['DNS', [boolBadge(dns.ok, true, '成功', '失败'), ' ' + fmtMs(dns.ms), dns.ok === false ? h('span', 'k-high', ' ' + S(dns.error_code) + ' ' + S(dns.error)) : null]]
+    ]));
+    card.appendChild(table({
+      rows: dns.addresses, filter: false, empty: '（没有解析结果）',
+      cols: [{ t: 'IP', r: function (a) { return mono(a.ip); } }, { t: '族', r: function (a) { return 'IPv' + S(a.family); } }, { t: '备注', r: function (a) { return S(a.note) ? badge(S(a.note), 'info') : ''; } }],
+      rowCls: function (a) { return S(a.note) ? 'r-info' : ''; }
+    }));
+    card.appendChild(sub('TCP 连接', table({
+      rows: t.tcp, filter: false, empty: '（没有 TCP 结果）',
+      cols: [{ t: 'IP', r: function (a) { return mono(a.ip); } }, { t: '端口', r: function (a) { return S(a.port); } }, { t: '结果', r: function (a) { return boolBadge(a.ok, true, '成功', '失败'); } },
+        { t: '耗时', r: function (a) { return fmtMs(a.ms); } }, { t: '错误', r: function (a) { return a.ok === false ? S(a.error_code) + ' ' + S(a.error) : ''; } }],
+      rowCls: function (a) { return a.ok === false ? 'r-high' : ''; }
+    })));
+    [['HTTP 直连', t.http_direct], ['HTTP 经系统代理', t.http_proxy], ['curl', t.curl]].forEach(function (x) {
+      var b = httpBlock(x[0], x[1]);
+      if (b) card.appendChild(b);
+      else if (x[0] !== 'curl') card.appendChild(h('div', 'muted', x[0] + '：未执行'));
+    });
+    box.appendChild(card);
+  });
+  return box;
+}
+
+var IPC_ZH = { loopback_tcp_v4: 'IPv4 回环 TCP', loopback_tcp_v6: 'IPv6 回环 TCP', named_pipe: '命名管道', shared_memory: '共享内存', create_process: '创建进程', open_process: '打开进程' };
+function rIpc(d) {
+  var box = h('div'), pc = O(d.process_create);
+  box.appendChild(table({
+    rows: d.tests, filter: false, empty: '（没有测试结果）',
+    cols: [
+      { t: '测试', r: function (t) { return [h('strong', null, S(IPC_ZH[S(t.name)] || t.name)), h('div', 'fx mono', S(t.name))]; } },
+      { t: '结果', r: function (t) { return boolBadge(t.ok, true, '通过', '失败'); } },
+      { t: '耗时', r: function (t) { return fmtMs(t.ms); } },
+      { t: '错误', r: function (t) { return t.ok === false ? S(t.error_code) + ' ' + S(t.error) : ''; } },
+      { t: '详情', r: function (t) { return S(t.detail); } }
+    ],
+    rowCls: function (t) { return t.ok === false ? 'r-high' : ''; }
+  }));
+  if (isObj(d.process_create)) {
+    box.appendChild(sub('创建进程耗时', h('div', 'chips', badge('运行 ' + S(pc.runs) + ' 次', 'mute'),
+      badge('自身平均 ' + fmtMs(pc.self_avg_ms), N(pc.self_avg_ms) > 200 ? 'warn' : 'ok'), badge('cmd 平均 ' + fmtMs(pc.cmd_avg_ms), 'mute'))));
+  }
+  return box;
+}
+
+var SECTIONS = [
+  ['system', '系统信息', rSystem], ['products', '安全产品', rProducts], ['drivers', '驱动与服务', rDrivers],
+  ['minifilters', '文件系统过滤驱动', rMinifilters], ['network', '网络', rNetwork], ['certs', '根证书', rCerts],
+  ['injection', '注入点', rInjection], ['policy', '系统策略', rPolicy], ['processes', '进程检查', rProcesses],
+  ['probe_canary', '诱饵进程自检', rCanary], ['probe_file', '文件探测', rProbeFile], ['probe_net', '网络探测', rProbeNet],
+  ['probe_ipc', '本机通信探测', rIpc]
+];
+
+function genericSection(data) { return h('pre', null, S(JSON.stringify(data, null, 2))); }
+
+function renderSection(key, title, fn, report, counts) {
+  var sec = h('section', 'card'); sec.id = 'sec-' + key;
+  var s = P(report, 'sections', key);
+  var head = h('h2', null, title);
+  sec.appendChild(head);
+  if (!isObj(s)) {
+    head.appendChild(badge('无数据', 'mute'));
+    sec.appendChild(notice('mute', '本报告没有「' + title + '」这一段（对应命令没有执行，或该段未被采集）。'));
+    return sec;
+  }
+  var status = S(s.status);
+  head.appendChild(badge(status === 'ok' ? '成功' : (status === 'timeout' ? '超时' : (status === 'error' ? '失败' : status || '状态未知')), status === 'ok' ? 'ok' : (status === 'timeout' ? 'warn' : 'high')));
+  if (typeof s.elapsed_ms === 'number') head.appendChild(h('span', 'sechead-meta', '耗时 ' + fmtMs(s.elapsed_ms)));
+  if (status !== 'ok') {
+    sec.appendChild(notice(status === 'timeout' ? 'warn' : 'high', (status === 'timeout' ? '该段采集超时。' : '该段采集失败。') + (S(s.error) ? ' ' + S(s.error) : '')));
+  }
+  var data = s.data;
+  if (!isObj(data)) {
+    if (status === 'ok') sec.appendChild(notice('warn', '该段状态为成功但没有数据。'));
+    return sec;
+  }
+  if (status !== 'ok') sec.appendChild(notice('info', '以下是失败前已采集到的部分数据：'));
+  if (data.needs_admin === true) sec.appendChild(notice('info', '因权限不足，该段缺少部分数据。建议以管理员身份重新运行。'));
+  var notes = A(data.notes).map(S).filter(function (x) { return x; });
+  if (notes.length) sec.appendChild(notice('warn', ['采集提示：', h('ul', null, notes.map(function (n) { return h('li', null, n); }))]));
+  try { sec.appendChild(fn(data)); }
+  catch (e) {
+    sec.appendChild(notice('high', '渲染该段时出错：' + S(e && e.message) + '。下面是原始数据。'));
+    sec.appendChild(genericSection(data));
+  }
+  return sec;
+}
+
+function main() {
+  var app = document.getElementById('app');
+  app.textContent = '';
+  var report = null, err = null;
+  try { report = JSON.parse(document.getElementById('report-data').textContent); } catch (e) { err = e; }
+  if (!isObj(report)) {
+    app.appendChild(notice('high', '无法读取报告数据：' + (err ? err.message : '格式不正确')));
+    return;
+  }
+  var sections = O(report.sections), titles = {}, counts = {};
+  SECTIONS.forEach(function (x) { titles[x[0]] = x[1]; });
+  Object.keys(sections).forEach(function (k) { if (!titles[k]) titles[k] = k; });
+  A(report.findings).filter(isObj).forEach(function (f) {
+    var k = S(f.section); if (!k) return;
+    var c = counts[k] || (counts[k] = { high: 0, warn: 0, info: 0 });
+    c[levelOf(f)]++;
+  });
+
+  var sys = P(report, 'sections', 'system', 'data');
+  var cname = S(P(sys, 'computer_name'));
+  document.title = 'EnvDoctor 报告' + (cname ? ' - ' + cname : '');
+
+  var top = h('header', 'top', h('h1', null, 'EnvDoctor 环境诊断报告'),
+    h('div', 'sub', (cname ? cname + ' · ' : '') + (S(report.generated_at) || '')));
+  var tools = h('div', 'toolbar');
+  var bExp = h('button', 'btn', '展开所有表格'); bExp.type = 'button';
+  bExp.addEventListener('click', function () { allTables.forEach(function (t) { t.expand(); }); });
+  var bPrint = h('button', 'btn', '打印'); bPrint.type = 'button';
+  bPrint.addEventListener('click', function () { window.print(); });
+  tools.appendChild(bExp); tools.appendChild(bPrint);
+  top.appendChild(tools);
+  app.appendChild(top);
+
+  var layout = h('div', 'layout');
+  var toc = h('aside', 'toc'), nav = h('nav');
+  toc.appendChild(h('h2', null, '目录'));
+  function tocItem(href, label, dotCls, cnt) {
+    var a = h('a', null, h('span', 'dot ' + dotCls), label);
+    a.setAttribute('href', href);
+    if (cnt) a.appendChild(h('span', 'cnt', badge(String(cnt.n), cnt.lv)));
+    nav.appendChild(a);
+  }
+  tocItem('#overview', '机器概况', 'ok');
+  tocItem('#findings', '发现 ' + A(report.findings).length, 'ok');
+  var order = SECTIONS.map(function (x) { return x[0]; });
+  Object.keys(sections).forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
+  order.forEach(function (k) {
+    var s = sections[k], st = isObj(s) ? (S(s.status) === 'ok' ? 'ok' : (S(s.status) === 'timeout' ? 'timeout' : 'error')) : 'missing';
+    var c = counts[k], cnt = null;
+    if (c) cnt = c.high ? { n: c.high, lv: 'high' } : (c.warn ? { n: c.warn, lv: 'warn' } : { n: c.info, lv: 'info' });
+    tocItem('#sec-' + k, titles[k], st, cnt);
+  });
+  tocItem('#raw', '原始 JSON', 'ok');
+  toc.appendChild(nav);
+  layout.appendChild(toc);
+
+  var mainEl = h('main');
+  function safe(title, fn) {
+    try { mainEl.appendChild(fn()); }
+    catch (e) { mainEl.appendChild(notice('high', title + ' 渲染出错：' + S(e && e.message))); }
+  }
+  safe('机器概况', function () { return renderOverview(report); });
+  safe('发现', function () { return renderFindings(report, titles); });
+  order.forEach(function (k) {
+    var def = null;
+    SECTIONS.forEach(function (x) { if (x[0] === k) def = x; });
+    safe(titles[k], function () { return renderSection(k, titles[k], def ? def[2] : genericSection, report, counts); });
+  });
+
+  var raw = h('section', 'card'); raw.id = 'raw';
+  var det = h('details', 'fold'), rendered = false;
+  det.appendChild(h('summary', null, '原始 JSON（点击展开）'));
+  det.addEventListener('toggle', function () {
+    if (det.open && !rendered) { rendered = true; det.appendChild(h('pre', null, S(JSON.stringify(report, null, 2)))); }
+  });
+  raw.appendChild(det);
+  mainEl.appendChild(raw);
+  layout.appendChild(mainEl);
+  app.appendChild(layout);
+
+  window.addEventListener('beforeprint', function () {
+    allTables.forEach(function (t) { t.expand(); });
+    var ds = document.getElementsByTagName('details');
+    for (var i = 0; i < ds.length; i++) ds[i].open = true;
+  });
+}
+
+try { main(); }
+catch (e) {
+  var app0 = document.getElementById('app');
+  if (app0) app0.textContent = '报告页面渲染失败：' + (e && e.message ? e.message : e);
+}
+})();
+</script>
+</body>
+</html>

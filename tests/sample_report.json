@@ -1,0 +1,2463 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "envdoctor",
+    "version": "0.1.0"
+  },
+  "generated_at": "2026-11-10T15:04:05+08:00",
+  "command": "all",
+  "arguments": [
+    "--name",
+    "exampleoffice.exe",
+    "--name",
+    "protected_service.exe",
+    "--dir",
+    "D:\\测试目录",
+    "--url",
+    "https://files.example.com/",
+    "--url",
+    "https://missing.example.invalid/"
+  ],
+  "sections": {
+    "system": {
+      "status": "ok",
+      "elapsed_ms": 240,
+      "error": null,
+      "data": {
+        "computer_name": "OFFICE-PC-0412",
+        "user_name": "zhangsan",
+        "domain": "EXAMPLECORP",
+        "domain_joined": true,
+        "os": {
+          "product_name": "Windows 10 Pro",
+          "display_version": "22H2",
+          "edition": "Professional",
+          "major": 10,
+          "minor": 0,
+          "build_number": 19045,
+          "ubr": 3803,
+          "arch": "x64"
+        },
+        "elevated": false,
+        "remote_session": false,
+        "secure_boot": true,
+        "acp": 936,
+        "locale": "zh-CN",
+        "timezone": "China Standard Time",
+        "uptime_minutes": 4370,
+        "memory_mb": 16192,
+        "cpu_count": 8,
+        "cpu_name": "Example Core i5-10500 CPU @ 3.10GHz",
+        "tool_path": "C:\\Users\\zhangsan\\Desktop\\envdoctor.exe",
+        "volumes": [
+          {
+            "root": "C:\\",
+            "type": "fixed",
+            "fs": "NTFS",
+            "label": "",
+            "total_gb": 475.6,
+            "free_gb": 212.4,
+            "device": "\\Device\\HarddiskVolume3"
+          },
+          {
+            "root": "D:\\",
+            "type": "fixed",
+            "fs": "NTFS",
+            "label": "数据",
+            "total_gb": 931.5,
+            "free_gb": 40.2,
+            "device": "\\Device\\HarddiskVolume4"
+          },
+          {
+            "root": "Z:\\",
+            "type": "remote",
+            "fs": "NTFS",
+            "label": "",
+            "total_gb": 2048.0,
+            "free_gb": 1500.0,
+            "device": "\\Device\\Mup\\fileserver\\share"
+          }
+        ],
+        "notes": []
+      }
+    },
+    "products": {
+      "status": "ok",
+      "elapsed_ms": 900,
+      "error": null,
+      "data": {
+        "security_center_available": true,
+        "security_center": [
+          {
+            "category": "antivirus",
+            "name": "示例终端安全 终端防护",
+            "exe_path": "C:\\Program Files\\ExampleEndpointSecurity\\sxagent.exe",
+            "state_raw": "0x061100",
+            "enabled": true,
+            "up_to_date": true
+          },
+          {
+            "category": "firewall",
+            "name": "示例终端安全 防火墙",
+            "exe_path": "C:\\Program Files\\ExampleEndpointSecurity\\sxfw.exe",
+            "state_raw": "0x061000",
+            "enabled": true,
+            "up_to_date": true
+          },
+          {
+            "category": "antispyware",
+            "name": "Windows Defender",
+            "exe_path": "C:\\Program Files\\Windows Defender\\MsMpeng.exe",
+            "state_raw": "0x071100",
+            "enabled": false,
+            "up_to_date": true
+          }
+        ],
+        "installed": [
+          {
+            "name": "示例终端安全客户端",
+            "publisher": "Example Endpoint Security Co.",
+            "version": "7.2.1.4012",
+            "install_location": "C:\\Program Files\\ExampleEndpointSecurity",
+            "install_date": "20240312",
+            "scope": "machine64",
+            "security_vendor": "示例终端安全"
+          },
+          {
+            "name": "示例文档加密客户端",
+            "publisher": "Example DLP Ltd.",
+            "version": "3.5.0.88",
+            "install_location": "C:\\Program Files\\ExampleDLP",
+            "install_date": "20240312",
+            "scope": "machine64",
+            "security_vendor": "示例数据防泄漏"
+          },
+          {
+            "name": "示例办公套件",
+            "publisher": "Example Office Inc.",
+            "version": "12.1.0",
+            "install_location": "C:\\Program Files\\ExampleOffice",
+            "install_date": "20231101",
+            "scope": "machine64",
+            "security_vendor": null
+          },
+          {
+            "name": "示例 PDF 阅读器",
+            "publisher": "Example PDF",
+            "version": "9.0.3",
+            "install_location": "C:\\Program Files (x86)\\ExamplePDF",
+            "install_date": "20230720",
+            "scope": "machine32",
+            "security_vendor": null
+          },
+          {
+            "name": "示例即时通讯",
+            "publisher": "Example IM",
+            "version": "4.6.2",
+            "install_location": "C:\\Users\\zhangsan\\AppData\\Local\\ExampleIM",
+            "install_date": "20240105",
+            "scope": "user",
+            "security_vendor": null
+          }
+        ]
+      }
+    },
+    "drivers": {
+      "status": "ok",
+      "elapsed_ms": 3100,
+      "error": null,
+      "data": {
+        "total_drivers": 312,
+        "total_services": 241,
+        "microsoft_hidden": 498,
+        "items": [
+          {
+            "name": "sxdrv",
+            "display_name": "示例终端安全 内核驱动",
+            "kind": "kernel_driver",
+            "start": "boot",
+            "state": "running",
+            "pid": 0,
+            "raw_image_path": "\\SystemRoot\\system32\\drivers\\sxdrv.sys",
+            "file": {
+              "path": "C:\\Windows\\System32\\drivers\\sxdrv.sys",
+              "exists": true,
+              "company": "示例终端安全",
+              "product": "",
+              "description": "",
+              "version": "7.2.1.4012",
+              "sig": {
+                "status": "valid",
+                "signer": "示例终端安全",
+                "catalog": false,
+                "code": 0
+              },
+              "vendor": "示例终端安全",
+              "is_microsoft": false,
+              "security_vendor": "示例终端安全",
+              "installed_product": "示例终端安全客户端"
+            }
+          },
+          {
+            "name": "sxfsflt",
+            "display_name": "示例终端安全 文件过滤",
+            "kind": "fs_driver",
+            "start": "boot",
+            "state": "running",
+            "pid": 0,
+            "raw_image_path": "\\SystemRoot\\system32\\drivers\\sxfsflt.sys",
+            "file": {
+              "path": "C:\\Windows\\System32\\drivers\\sxfsflt.sys",
+              "exists": true,
+              "company": "示例终端安全",
+              "product": "",
+              "description": "",
+              "version": "7.2.1.4012",
+              "sig": {
+                "status": "valid",
+                "signer": "示例终端安全",
+                "catalog": false,
+                "code": 0
+              },
+              "vendor": "示例终端安全",
+              "is_microsoft": false,
+              "security_vendor": "示例终端安全",
+              "installed_product": "示例终端安全客户端"
+            }
+          },
+          {
+            "name": "dlpcrypt",
+            "display_name": "示例文档加密 驱动",
+            "kind": "fs_driver",
+            "start": "system",
+            "state": "running",
+            "pid": 0,
+            "raw_image_path": "\\SystemRoot\\system32\\drivers\\dlpcrypt.sys",
+            "file": {
+              "path": "C:\\Windows\\System32\\drivers\\dlpcrypt.sys",
+              "exists": true,
+              "company": "示例数据防泄漏",
+              "product": "",
+              "description": "",
+              "version": "3.5.0.88",
+              "sig": {
+                "status": "valid",
+                "signer": "示例数据防泄漏",
+                "catalog": false,
+                "code": 0
+              },
+              "vendor": "示例数据防泄漏",
+              "is_microsoft": false,
+              "security_vendor": "示例数据防泄漏",
+              "installed_product": "示例文档加密客户端"
+            }
+          },
+          {
+            "name": "exvpn",
+            "display_name": "示例 VPN 虚拟网卡",
+            "kind": "kernel_driver",
+            "start": "demand",
+            "state": "stopped",
+            "pid": 0,
+            "raw_image_path": "\\SystemRoot\\system32\\drivers\\exvpn.sys",
+            "file": {
+              "path": "C:\\Windows\\System32\\drivers\\exvpn.sys",
+              "exists": true,
+              "company": "Example VPN Ltd.",
+              "product": "",
+              "description": "",
+              "version": "2.1.0.0",
+              "sig": {
+                "status": "valid",
+                "signer": "Example VPN Ltd.",
+                "catalog": false,
+                "code": 0
+              },
+              "vendor": "Example VPN Ltd.",
+              "is_microsoft": false,
+              "security_vendor": null,
+              "installed_product": null
+            }
+          },
+          {
+            "name": "SxAgentSvc",
+            "display_name": "示例终端安全 代理服务",
+            "kind": "service",
+            "start": "auto",
+            "state": "running",
+            "pid": 2144,
+            "raw_image_path": "\"C:\\Program Files\\ExampleEndpointSecurity\\sxagent.exe\" -service",
+            "file": {
+              "path": "C:\\Program Files\\ExampleEndpointSecurity\\sxagent.exe",
+              "exists": true,
+              "company": "Example Endpoint Security Co.",
+              "product": "",
+              "description": "代理服务",
+              "version": "7.2.1.4012",
+              "sig": {
+                "status": "valid",
+                "signer": "示例终端安全",
+                "catalog": false,
+                "code": 0
+              },
+              "vendor": "示例终端安全",
+              "is_microsoft": false,
+              "security_vendor": "示例终端安全",
+              "installed_product": "示例终端安全客户端"
+            }
+          }
+        ],
+        "needs_admin": true,
+        "notes": [
+          "未能读取部分服务的映像路径（权限不足）"
+        ]
+      }
+    },
+    "minifilters": {
+      "status": "ok",
+      "elapsed_ms": 150,
+      "error": null,
+      "data": {
+        "filters": [
+          {
+            "name": "SxAvFlt",
+            "altitude": "328010",
+            "altitude_class": "FSFilter Anti-Virus",
+            "altitude_class_zh": "杀毒",
+            "legacy": false,
+            "frame": 0,
+            "instances": 4,
+            "volumes": [
+              "\\Device\\HarddiskVolume3",
+              "\\Device\\HarddiskVolume4",
+              "\\Device\\Mup"
+            ],
+            "file": {
+              "path": "C:\\Windows\\System32\\drivers\\sxfsflt.sys",
+              "exists": true,
+              "company": "示例终端安全",
+              "product": "",
+              "description": "",
+              "version": "7.2.1.4012",
+              "sig": {
+                "status": "valid",
+                "signer": "示例终端安全",
+                "catalog": false,
+                "code": 0
+              },
+              "vendor": "示例终端安全",
+              "is_microsoft": false,
+              "security_vendor": "示例终端安全",
+              "installed_product": "示例终端安全客户端"
+            }
+          },
+          {
+            "name": "DlpCrypt",
+            "altitude": "141200",
+            "altitude_class": "FSFilter Encryption",
+            "altitude_class_zh": "加密",
+            "legacy": false,
+            "frame": 0,
+            "instances": 3,
+            "volumes": [
+              "\\Device\\HarddiskVolume3",
+              "\\Device\\HarddiskVolume4"
+            ],
+            "file": {
+              "path": "C:\\Program Files\\ExampleDLP\\dlpcrypt.sys",
+              "exists": true,
+              "company": "Example DLP Ltd.",
+              "product": "",
+              "description": "透明加密驱动",
+              "version": "3.5.0.88",
+              "sig": {
+                "status": "valid",
+                "signer": "示例数据防泄漏",
+                "catalog": false,
+                "code": 0
+              },
+              "vendor": "示例数据防泄漏",
+              "is_microsoft": false,
+              "security_vendor": "示例数据防泄漏",
+              "installed_product": "示例文档加密客户端"
+            }
+          },
+          {
+            "name": "SxMonitor",
+            "altitude": "385200",
+            "altitude_class": "FSFilter Activity Monitor",
+            "altitude_class_zh": "行为监控",
+            "legacy": false,
+            "frame": 0,
+            "instances": 3,
+            "volumes": [
+              "\\Device\\HarddiskVolume3"
+            ],
+            "file": {
+              "path": "C:\\Windows\\System32\\drivers\\sxdrv.sys",
+              "exists": true,
+              "company": "示例终端安全",
+              "product": "",
+              "description": "",
+              "version": "7.2.1.4012",
+              "sig": {
+                "status": "valid",
+                "signer": "示例终端安全",
+                "catalog": false,
+                "code": 0
+              },
+              "vendor": "示例终端安全",
+              "is_microsoft": false,
+              "security_vendor": "示例终端安全",
+              "installed_product": "示例终端安全客户端"
+            }
+          },
+          {
+            "name": "ExBackupFlt",
+            "altitude": "281000",
+            "altitude_class": "FSFilter Continuous Backup",
+            "altitude_class_zh": "持续备份",
+            "legacy": false,
+            "frame": 0,
+            "instances": 1,
+            "volumes": [
+              "\\Device\\HarddiskVolume4"
+            ],
+            "file": {
+              "path": "C:\\Windows\\System32\\drivers\\exbak.sys",
+              "exists": true,
+              "company": "Example Backup Inc.",
+              "product": "",
+              "description": "",
+              "version": "1.4.2.0",
+              "sig": {
+                "status": "valid",
+                "signer": "Example Backup Inc.",
+                "catalog": false,
+                "code": 0
+              },
+              "vendor": "Example Backup Inc.",
+              "is_microsoft": false,
+              "security_vendor": null,
+              "installed_product": null
+            }
+          },
+          {
+            "name": "WdFilter",
+            "altitude": "328010",
+            "altitude_class": "FSFilter Anti-Virus",
+            "altitude_class_zh": "杀毒",
+            "legacy": false,
+            "frame": 0,
+            "instances": 3,
+            "volumes": [
+              "\\Device\\HarddiskVolume3"
+            ],
+            "file": {
+              "path": "C:\\Windows\\System32\\drivers\\WdFilter.sys",
+              "exists": true,
+              "company": "Microsoft Corporation",
+              "product": "",
+              "description": "",
+              "version": "10.0.19041.3803",
+              "sig": {
+                "status": "valid",
+                "signer": "Microsoft Corporation",
+                "catalog": true,
+                "code": 0
+              },
+              "vendor": "Microsoft Corporation",
+              "is_microsoft": true,
+              "security_vendor": null,
+              "installed_product": null
+            }
+          },
+          {
+            "name": "luafv",
+            "altitude": "135000",
+            "altitude_class": "FSFilter Virtualization",
+            "altitude_class_zh": "虚拟化",
+            "legacy": false,
+            "frame": 0,
+            "instances": 1,
+            "volumes": [
+              "\\Device\\HarddiskVolume3"
+            ],
+            "file": {
+              "path": "C:\\Windows\\System32\\drivers\\luafv.sys",
+              "exists": true,
+              "company": "Microsoft Corporation",
+              "product": "",
+              "description": "",
+              "version": "10.0.19041.3803",
+              "sig": {
+                "status": "valid",
+                "signer": "Microsoft Corporation",
+                "catalog": true,
+                "code": 0
+              },
+              "vendor": "Microsoft Corporation",
+              "is_microsoft": true,
+              "security_vendor": null,
+              "installed_product": null
+            }
+          },
+          {
+            "name": "FileInfo",
+            "altitude": "45000",
+            "altitude_class": "FSFilter Bottom",
+            "altitude_class_zh": "底层",
+            "legacy": false,
+            "frame": 0,
+            "instances": 3,
+            "volumes": [
+              "\\Device\\HarddiskVolume3"
+            ],
+            "file": {
+              "path": "C:\\Windows\\System32\\drivers\\fileinfo.sys",
+              "exists": true,
+              "company": "Microsoft Corporation",
+              "product": "",
+              "description": "",
+              "version": "10.0.19041.3803",
+              "sig": {
+                "status": "valid",
+                "signer": "Microsoft Corporation",
+                "catalog": true,
+                "code": 0
+              },
+              "vendor": "Microsoft Corporation",
+              "is_microsoft": true,
+              "security_vendor": null,
+              "installed_product": null
+            }
+          }
+        ]
+      }
+    },
+    "network": {
+      "status": "ok",
+      "elapsed_ms": 2600,
+      "error": null,
+      "data": {
+        "wfp": {
+          "providers": [
+            {
+              "key": "{aaaaaaaa-0001-4000-8000-000000000001}",
+              "name": "Microsoft Corporation",
+              "description": "",
+              "service_name": "",
+              "persistent": false
+            },
+            {
+              "key": "{bbbbbbbb-0002-4000-8000-000000000002}",
+              "name": "示例终端安全 网络防护",
+              "description": "网络层过滤",
+              "service_name": "SxAgentSvc",
+              "persistent": true
+            }
+          ],
+          "callouts": [
+            {
+              "key": "{c0000001-0000-4000-8000-000000000001}",
+              "name": "SxConnectCallout",
+              "description": "",
+              "provider_key": "{bbbbbbbb-0002-4000-8000-000000000002}",
+              "layer": "{d0000001-0000-4000-8000-000000000001}",
+              "layer_name": "ALE_AUTH_CONNECT_V4"
+            },
+            {
+              "key": "{c0000002-0000-4000-8000-000000000002}",
+              "name": "SxStreamCallout",
+              "description": "",
+              "provider_key": "{bbbbbbbb-0002-4000-8000-000000000002}",
+              "layer": "{d0000002-0000-4000-8000-000000000002}",
+              "layer_name": "STREAM_V4"
+            },
+            {
+              "key": "{c0000003-0000-4000-8000-000000000003}",
+              "name": "SxDnsCallout",
+              "description": "",
+              "provider_key": "{bbbbbbbb-0002-4000-8000-000000000002}",
+              "layer": "{d0000003-0000-4000-8000-000000000003}",
+              "layer_name": null
+            },
+            {
+              "key": "{c0000004-0000-4000-8000-000000000004}",
+              "name": "MS_ConnectCallout",
+              "description": "",
+              "provider_key": "{aaaaaaaa-0001-4000-8000-000000000001}",
+              "layer": "{d0000001-0000-4000-8000-000000000001}",
+              "layer_name": "ALE_AUTH_CONNECT_V4"
+            }
+          ],
+          "filter_count": 187,
+          "filters_by_provider": [
+            {
+              "provider_key": "{aaaaaaaa-0001-4000-8000-000000000001}",
+              "provider_name": "Microsoft Corporation",
+              "count": 152
+            },
+            {
+              "provider_key": "{bbbbbbbb-0002-4000-8000-000000000002}",
+              "provider_name": "示例终端安全 网络防护",
+              "count": 21
+            },
+            {
+              "provider_key": null,
+              "provider_name": "",
+              "count": 14
+            }
+          ]
+        },
+        "lsp": {
+          "entries": [
+            {
+              "catalog_id": 1001,
+              "protocol": "MSAFD Tcpip [TCP/IP]",
+              "chain_len": 1,
+              "kind": "base",
+              "file": {
+                "path": "C:\\Windows\\System32\\mswsock.dll",
+                "exists": true,
+                "company": "Microsoft Corporation",
+                "product": "",
+                "description": "",
+                "version": "10.0.19041.3803",
+                "sig": {
+                  "status": "valid",
+                  "signer": "Microsoft Corporation",
+                  "catalog": true,
+                  "code": 0
+                },
+                "vendor": "Microsoft Corporation",
+                "is_microsoft": true,
+                "security_vendor": null,
+                "installed_product": null
+              }
+            },
+            {
+              "catalog_id": 1018,
+              "protocol": "示例终端安全 LSP",
+              "chain_len": 2,
+              "kind": "layered",
+              "file": {
+                "path": "C:\\Program Files\\ExampleEndpointSecurity\\sxlsp64.dll",
+                "exists": true,
+                "company": "Example Endpoint Security Co.",
+                "product": "",
+                "description": "Winsock 分层提供者",
+                "version": "7.2.1.4012",
+                "sig": {
+                  "status": "valid",
+                  "signer": "示例终端安全",
+                  "catalog": false,
+                  "code": 0
+                },
+                "vendor": "示例终端安全",
+                "is_microsoft": false,
+                "security_vendor": "示例终端安全",
+                "installed_product": "示例终端安全客户端"
+              }
+            }
+          ],
+          "non_microsoft": 1
+        },
+        "ndis": {
+          "filters": [
+            {
+              "component_id": "ms_wfplwf_upper",
+              "description": "WFP 802.3 MAC Layer LightWeight Filter",
+              "filter_class": "scheduler",
+              "service": "mswfplwf",
+              "inf": "netwfplwf.inf",
+              "is_ms": true
+            },
+            {
+              "component_id": "sx_ndisflt",
+              "description": "示例终端安全 网络过滤驱动",
+              "filter_class": "custom",
+              "service": "sxndis",
+              "inf": "oem12.inf",
+              "is_ms": false
+            }
+          ],
+          "protocols": [
+            {
+              "component_id": "ms_tcpip",
+              "description": "Internet Protocol Version 4 (TCP/IPv4)",
+              "is_ms": true
+            }
+          ]
+        },
+        "firewall": {
+          "domain": true,
+          "private": true,
+          "public": null
+        },
+        "proxy": {
+          "wininet": {
+            "auto_detect": true,
+            "pac_url": "http://proxy.example.com/proxy.pac",
+            "proxy": "",
+            "bypass": ""
+          },
+          "winhttp": {
+            "access_type": "direct",
+            "proxy": "",
+            "bypass": ""
+          },
+          "env": {
+            "HTTPS_PROXY": "http://10.20.0.1:3128"
+          }
+        },
+        "adapters": [
+          {
+            "name": "以太网",
+            "description": "Example Gigabit Ethernet",
+            "status": "up",
+            "type": "ethernet",
+            "ipv4": [
+              "10.20.5.41"
+            ],
+            "ipv6": [
+              "fe80::1234:5678:9abc:def0"
+            ],
+            "dns": [
+              "10.20.0.2"
+            ],
+            "gateway": [
+              "10.20.5.1"
+            ]
+          },
+          {
+            "name": "WLAN",
+            "description": "Example Wireless AC",
+            "status": "down",
+            "type": "wifi",
+            "ipv4": [],
+            "ipv6": [],
+            "dns": [],
+            "gateway": []
+          }
+        ],
+        "hosts": {
+          "path": "C:\\Windows\\System32\\drivers\\etc\\hosts",
+          "count": 2,
+          "entries": [
+            "10.20.0.50 intranet.example.com",
+            "10.20.0.51 files.example.com"
+          ]
+        }
+      }
+    },
+    "certs": {
+      "status": "ok",
+      "elapsed_ms": 1900,
+      "error": null,
+      "data": {
+        "total_roots": 142,
+        "extra_count": 3,
+        "roots": [
+          {
+            "store": "LocalMachine",
+            "subject": "CN=示例终端安全 Root CA",
+            "issuer": "CN=示例终端安全 Root CA",
+            "sha1": "aa11bb22cc33dd44ee55ff66aa11bb22cc33dd44",
+            "not_before": "2023-05-01",
+            "not_after": "2033-05-01",
+            "in_authroot": false,
+            "is_microsoft": false,
+            "security_vendor": "示例终端安全"
+          },
+          {
+            "store": "LocalMachine",
+            "subject": "CN=Example Corp Internal CA",
+            "issuer": "CN=Example Corp Internal CA",
+            "sha1": "0123456789abcdef0123456789abcdef01234567",
+            "not_before": "2019-01-01",
+            "not_after": "2039-01-01",
+            "in_authroot": false,
+            "is_microsoft": false,
+            "security_vendor": null
+          },
+          {
+            "store": "CurrentUser",
+            "subject": "CN=Example Dev Test CA",
+            "issuer": "CN=Example Dev Test CA",
+            "sha1": "fedcba9876543210fedcba9876543210fedcba98",
+            "not_before": "2022-02-02",
+            "not_after": "2027-02-02",
+            "in_authroot": false,
+            "is_microsoft": false,
+            "security_vendor": null
+          }
+        ]
+      }
+    },
+    "injection": {
+      "status": "ok",
+      "elapsed_ms": 300,
+      "error": null,
+      "data": {
+        "appinit": [
+          {
+            "view": "64",
+            "dlls": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+            "load_enabled": true,
+            "require_signed": false,
+            "files": [
+              {
+                "path": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                "exists": true,
+                "company": "Example Endpoint Security Co.",
+                "product": "",
+                "description": "进程内监控模块",
+                "version": "7.2.1.4012",
+                "sig": {
+                  "status": "valid",
+                  "signer": "示例终端安全",
+                  "catalog": false,
+                  "code": 0
+                },
+                "vendor": "示例终端安全",
+                "is_microsoft": false,
+                "security_vendor": "示例终端安全",
+                "installed_product": "示例终端安全客户端"
+              }
+            ]
+          },
+          {
+            "view": "32",
+            "dlls": "",
+            "load_enabled": false,
+            "require_signed": true,
+            "files": []
+          }
+        ],
+        "appcert_dlls": [
+          {
+            "name": "SxAppCert",
+            "file": {
+              "path": "C:\\Program Files\\ExampleEndpointSecurity\\sxappcert.dll",
+              "exists": true,
+              "company": "Example Endpoint Security Co.",
+              "product": "",
+              "description": "进程创建监控",
+              "version": "7.2.1.4012",
+              "sig": {
+                "status": "valid",
+                "signer": "示例终端安全",
+                "catalog": false,
+                "code": 0
+              },
+              "vendor": "示例终端安全",
+              "is_microsoft": false,
+              "security_vendor": "示例终端安全",
+              "installed_product": "示例终端安全客户端"
+            }
+          }
+        ],
+        "ifeo": [
+          {
+            "image": "legacyapp.exe",
+            "view": "64",
+            "debugger": "C:\\Tools\\launcher.exe",
+            "verifier_dlls": "",
+            "global_flag": ""
+          },
+          {
+            "image": "testapp.exe",
+            "view": "64",
+            "debugger": "",
+            "verifier_dlls": "",
+            "global_flag": "0x2000000"
+          }
+        ],
+        "shims": {
+          "custom": [
+            "oldtool.exe"
+          ],
+          "installed_sdb": [
+            {
+              "guid": "{11111111-2222-3333-4444-555555555555}",
+              "path": "C:\\Windows\\AppPatch\\Custom\\{11111111-2222-3333-4444-555555555555}.sdb",
+              "description": "Example Compat Fix"
+            }
+          ]
+        }
+      }
+    },
+    "policy": {
+      "status": "ok",
+      "elapsed_ms": 2200,
+      "error": null,
+      "data": {
+        "defender": {
+          "available": true,
+          "status": {
+            "AMRunningMode": "Passive Mode",
+            "AMServiceEnabled": true,
+            "AntivirusEnabled": true,
+            "RealTimeProtectionEnabled": true,
+            "BehaviorMonitorEnabled": true,
+            "IoavProtectionEnabled": true,
+            "OnAccessProtectionEnabled": true,
+            "IsTamperProtected": true,
+            "AMProductVersion": "4.18.24090.11",
+            "AMEngineVersion": "1.1.24090.11",
+            "AntivirusSignatureVersion": "1.417.100.0"
+          },
+          "preferences": {
+            "ExclusionPath": [
+              "C:\\Program Files\\ExampleEndpointSecurity"
+            ],
+            "ExclusionProcess": [],
+            "ExclusionExtension": [],
+            "EnableControlledFolderAccess": 1,
+            "ControlledFolderAccessProtectedFolders": [
+              "C:\\Users\\zhangsan\\Documents"
+            ],
+            "ControlledFolderAccessAllowedApplications": [],
+            "AttackSurfaceReductionRules_Ids": [],
+            "AttackSurfaceReductionRules_Actions": [],
+            "EnableNetworkProtection": 0,
+            "DisableRealtimeMonitoring": false
+          }
+        },
+        "applocker": {
+          "configured": true,
+          "collections": [
+            {
+              "type": "Exe",
+              "enforcement": "enforce",
+              "rule_count": 6
+            },
+            {
+              "type": "Dll",
+              "enforcement": "not_configured",
+              "rule_count": 0
+            },
+            {
+              "type": "Script",
+              "enforcement": "audit",
+              "rule_count": 3
+            },
+            {
+              "type": "Msi",
+              "enforcement": "not_configured",
+              "rule_count": 0
+            },
+            {
+              "type": "Appx",
+              "enforcement": "not_configured",
+              "rule_count": 0
+            }
+          ]
+        },
+        "device_guard": {
+          "VirtualizationBasedSecurityStatus": 0,
+          "UsermodeCodeIntegrityPolicyEnforcementStatus": 2,
+          "CodeIntegrityPolicyEnforcementStatus": 0
+        },
+        "srp": {
+          "configured": false,
+          "default_level": ""
+        },
+        "uac": {
+          "enable_lua": true,
+          "consent_admin": 5
+        }
+      }
+    },
+    "processes": {
+      "status": "ok",
+      "elapsed_ms": 4800,
+      "error": null,
+      "data": {
+        "query": {
+          "names": [
+            "exampleoffice.exe",
+            "protected_service.exe"
+          ],
+          "pids": []
+        },
+        "matched": 2,
+        "processes": [
+          {
+            "pid": 8124,
+            "ppid": 5532,
+            "name": "exampleoffice.exe",
+            "path": "C:\\Program Files\\ExampleOffice\\exampleoffice.exe",
+            "command_line": "\"C:\\Program Files\\ExampleOffice\\exampleoffice.exe\" /open D:\\合同\\报价单.docx",
+            "bitness": 64,
+            "session": 1,
+            "start_time": "2026-11-10 09:12:44",
+            "file": {
+              "path": "C:\\Program Files\\ExampleOffice\\exampleoffice.exe",
+              "exists": true,
+              "company": "Example Office Inc.",
+              "product": "",
+              "description": "示例办公套件主程序",
+              "version": "12.1.0.0",
+              "sig": {
+                "status": "valid",
+                "signer": "Example Office Inc.",
+                "catalog": false,
+                "code": 0
+              },
+              "vendor": "Example Office Inc.",
+              "is_microsoft": false,
+              "security_vendor": null,
+              "installed_product": "示例办公套件"
+            },
+            "access_error": null,
+            "modules": [
+              {
+                "base": "0x00007ff6a1b00000",
+                "size": 5242880,
+                "category": "self",
+                "file": {
+                  "path": "C:\\Program Files\\ExampleOffice\\exampleoffice.exe",
+                  "exists": true,
+                  "company": "Example Office Inc.",
+                  "product": "",
+                  "description": "示例办公套件主程序",
+                  "version": "12.1.0.0",
+                  "sig": {
+                    "status": "valid",
+                    "signer": "Example Office Inc.",
+                    "catalog": false,
+                    "code": 0
+                  },
+                  "vendor": "Example Office Inc.",
+                  "is_microsoft": false,
+                  "security_vendor": null,
+                  "installed_product": "示例办公套件"
+                }
+              },
+              {
+                "base": "0x00007ffa12340000",
+                "size": 2097152,
+                "category": "microsoft",
+                "file": {
+                  "path": "C:\\Windows\\System32\\ntdll.dll",
+                  "exists": true,
+                  "company": "Microsoft Corporation",
+                  "product": "",
+                  "description": "",
+                  "version": "10.0.19041.3803",
+                  "sig": {
+                    "status": "valid",
+                    "signer": "Microsoft Corporation",
+                    "catalog": true,
+                    "code": 0
+                  },
+                  "vendor": "Microsoft Corporation",
+                  "is_microsoft": true,
+                  "security_vendor": null,
+                  "installed_product": null
+                }
+              },
+              {
+                "base": "0x00007ffa11000000",
+                "size": 786432,
+                "category": "microsoft",
+                "file": {
+                  "path": "C:\\Windows\\System32\\kernel32.dll",
+                  "exists": true,
+                  "company": "Microsoft Corporation",
+                  "product": "",
+                  "description": "",
+                  "version": "10.0.19041.3803",
+                  "sig": {
+                    "status": "valid",
+                    "signer": "Microsoft Corporation",
+                    "catalog": true,
+                    "code": 0
+                  },
+                  "vendor": "Microsoft Corporation",
+                  "is_microsoft": true,
+                  "security_vendor": null,
+                  "installed_product": null
+                }
+              },
+              {
+                "base": "0x00007ffa10000000",
+                "size": 2883584,
+                "category": "microsoft",
+                "file": {
+                  "path": "C:\\Windows\\System32\\kernelbase.dll",
+                  "exists": true,
+                  "company": "Microsoft Corporation",
+                  "product": "",
+                  "description": "",
+                  "version": "10.0.19041.3803",
+                  "sig": {
+                    "status": "valid",
+                    "signer": "Microsoft Corporation",
+                    "catalog": true,
+                    "code": 0
+                  },
+                  "vendor": "Microsoft Corporation",
+                  "is_microsoft": true,
+                  "security_vendor": null,
+                  "installed_product": null
+                }
+              },
+              {
+                "base": "0x00007ffa0f000000",
+                "size": 1048576,
+                "category": "microsoft",
+                "file": {
+                  "path": "C:\\Windows\\System32\\user32.dll",
+                  "exists": true,
+                  "company": "Microsoft Corporation",
+                  "product": "",
+                  "description": "",
+                  "version": "10.0.19041.3803",
+                  "sig": {
+                    "status": "valid",
+                    "signer": "Microsoft Corporation",
+                    "catalog": true,
+                    "code": 0
+                  },
+                  "vendor": "Microsoft Corporation",
+                  "is_microsoft": true,
+                  "security_vendor": null,
+                  "installed_product": null
+                }
+              },
+              {
+                "base": "0x00007ffa05000000",
+                "size": 458752,
+                "category": "third_party",
+                "file": {
+                  "path": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                  "exists": true,
+                  "company": "Example Endpoint Security Co.",
+                  "product": "",
+                  "description": "进程内监控模块",
+                  "version": "7.2.1.4012",
+                  "sig": {
+                    "status": "valid",
+                    "signer": "示例终端安全",
+                    "catalog": false,
+                    "code": 0
+                  },
+                  "vendor": "示例终端安全",
+                  "is_microsoft": false,
+                  "security_vendor": "示例终端安全",
+                  "installed_product": "示例终端安全客户端"
+                }
+              },
+              {
+                "base": "0x00007ffa04000000",
+                "size": 262144,
+                "category": "third_party",
+                "file": {
+                  "path": "C:\\Program Files\\ExampleDLP\\dlpshell64.dll",
+                  "exists": true,
+                  "company": "Example DLP Ltd.",
+                  "product": "",
+                  "description": "透明加密驱动",
+                  "version": "3.5.0.88",
+                  "sig": {
+                    "status": "valid",
+                    "signer": "示例数据防泄漏",
+                    "catalog": false,
+                    "code": 0
+                  },
+                  "vendor": "示例数据防泄漏",
+                  "is_microsoft": false,
+                  "security_vendor": "示例数据防泄漏",
+                  "installed_product": "示例文档加密客户端"
+                }
+              },
+              {
+                "base": "0x00007ffa03000000",
+                "size": 98304,
+                "category": "third_party",
+                "file": {
+                  "path": "C:\\Windows\\System32\\exinput64.dll",
+                  "exists": true,
+                  "company": "Example Input Method",
+                  "product": "",
+                  "description": "",
+                  "version": "2.0.1.0",
+                  "sig": {
+                    "status": "valid",
+                    "signer": "Example Input Method",
+                    "catalog": false,
+                    "code": 0
+                  },
+                  "vendor": "Example Input Method",
+                  "is_microsoft": false,
+                  "security_vendor": null,
+                  "installed_product": null
+                }
+              },
+              {
+                "base": "0x00007ffa02000000",
+                "size": 65536,
+                "category": "unknown",
+                "file": {
+                  "path": "C:\\Users\\zhangsan\\AppData\\Local\\Temp\\~tmp3f2a.dll",
+                  "exists": true,
+                  "company": "",
+                  "product": "",
+                  "description": "",
+                  "version": "",
+                  "sig": {
+                    "status": "unsigned",
+                    "signer": "",
+                    "catalog": false,
+                    "code": 2148204800
+                  },
+                  "vendor": "",
+                  "is_microsoft": false,
+                  "security_vendor": null,
+                  "installed_product": null
+                }
+              }
+            ],
+            "module_summary": {
+              "total": 9,
+              "self": 1,
+              "microsoft": 4,
+              "third_party": 3,
+              "unknown": 1
+            },
+            "unlisted_images": [
+              {
+                "base": "0x000001c4a0000000",
+                "path": "C:\\Users\\zhangsan\\AppData\\Local\\Temp\\mapped.bin"
+              }
+            ],
+            "private_exec": {
+              "regions": 3,
+              "bytes": 786432
+            },
+            "hooks": {
+              "scanned_modules": [
+                "ntdll.dll",
+                "kernel32.dll",
+                "kernelbase.dll",
+                "user32.dll"
+              ],
+              "functions_checked": 2840,
+              "hooked": [
+                {
+                  "module": "ntdll.dll",
+                  "function": "NtCreateFile",
+                  "kind": "jmp_rel32",
+                  "bytes": "e9 10 34 56 78",
+                  "target": "0x7ffa05001000",
+                  "target_module": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                  "target_file": {
+                    "path": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                    "exists": true,
+                    "company": "Example Endpoint Security Co.",
+                    "product": "",
+                    "description": "进程内监控模块",
+                    "version": "7.2.1.4012",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "示例终端安全",
+                      "catalog": false,
+                      "code": 0
+                    },
+                    "vendor": "示例终端安全",
+                    "is_microsoft": false,
+                    "security_vendor": "示例终端安全",
+                    "installed_product": "示例终端安全客户端"
+                  }
+                },
+                {
+                  "module": "ntdll.dll",
+                  "function": "NtOpenFile",
+                  "kind": "jmp_rel32",
+                  "bytes": "e9 11 34 56 78",
+                  "target": "0x7ffa05001040",
+                  "target_module": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                  "target_file": {
+                    "path": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                    "exists": true,
+                    "company": "Example Endpoint Security Co.",
+                    "product": "",
+                    "description": "进程内监控模块",
+                    "version": "7.2.1.4012",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "示例终端安全",
+                      "catalog": false,
+                      "code": 0
+                    },
+                    "vendor": "示例终端安全",
+                    "is_microsoft": false,
+                    "security_vendor": "示例终端安全",
+                    "installed_product": "示例终端安全客户端"
+                  }
+                },
+                {
+                  "module": "ntdll.dll",
+                  "function": "NtWriteFile",
+                  "kind": "jmp_rel32",
+                  "bytes": "e9 12 34 56 78",
+                  "target": "0x7ffa05001080",
+                  "target_module": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                  "target_file": {
+                    "path": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                    "exists": true,
+                    "company": "Example Endpoint Security Co.",
+                    "product": "",
+                    "description": "进程内监控模块",
+                    "version": "7.2.1.4012",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "示例终端安全",
+                      "catalog": false,
+                      "code": 0
+                    },
+                    "vendor": "示例终端安全",
+                    "is_microsoft": false,
+                    "security_vendor": "示例终端安全",
+                    "installed_product": "示例终端安全客户端"
+                  }
+                },
+                {
+                  "module": "ntdll.dll",
+                  "function": "NtSetInformationFile",
+                  "kind": "jmp_rel32",
+                  "bytes": "e9 13 34 56 78",
+                  "target": "0x7ffa050010c0",
+                  "target_module": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                  "target_file": {
+                    "path": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                    "exists": true,
+                    "company": "Example Endpoint Security Co.",
+                    "product": "",
+                    "description": "进程内监控模块",
+                    "version": "7.2.1.4012",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "示例终端安全",
+                      "catalog": false,
+                      "code": 0
+                    },
+                    "vendor": "示例终端安全",
+                    "is_microsoft": false,
+                    "security_vendor": "示例终端安全",
+                    "installed_product": "示例终端安全客户端"
+                  }
+                },
+                {
+                  "module": "ntdll.dll",
+                  "function": "NtDeleteFile",
+                  "kind": "jmp_rel32",
+                  "bytes": "e9 14 34 56 78",
+                  "target": "0x7ffa05001100",
+                  "target_module": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                  "target_file": {
+                    "path": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                    "exists": true,
+                    "company": "Example Endpoint Security Co.",
+                    "product": "",
+                    "description": "进程内监控模块",
+                    "version": "7.2.1.4012",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "示例终端安全",
+                      "catalog": false,
+                      "code": 0
+                    },
+                    "vendor": "示例终端安全",
+                    "is_microsoft": false,
+                    "security_vendor": "示例终端安全",
+                    "installed_product": "示例终端安全客户端"
+                  }
+                },
+                {
+                  "module": "ntdll.dll",
+                  "function": "NtCreateSection",
+                  "kind": "jmp_rel32",
+                  "bytes": "e9 15 34 56 78",
+                  "target": "0x7ffa05001140",
+                  "target_module": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                  "target_file": {
+                    "path": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                    "exists": true,
+                    "company": "Example Endpoint Security Co.",
+                    "product": "",
+                    "description": "进程内监控模块",
+                    "version": "7.2.1.4012",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "示例终端安全",
+                      "catalog": false,
+                      "code": 0
+                    },
+                    "vendor": "示例终端安全",
+                    "is_microsoft": false,
+                    "security_vendor": "示例终端安全",
+                    "installed_product": "示例终端安全客户端"
+                  }
+                },
+                {
+                  "module": "ntdll.dll",
+                  "function": "NtMapViewOfSection",
+                  "kind": "jmp_rel32",
+                  "bytes": "e9 16 34 56 78",
+                  "target": "0x7ffa05001180",
+                  "target_module": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                  "target_file": {
+                    "path": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                    "exists": true,
+                    "company": "Example Endpoint Security Co.",
+                    "product": "",
+                    "description": "进程内监控模块",
+                    "version": "7.2.1.4012",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "示例终端安全",
+                      "catalog": false,
+                      "code": 0
+                    },
+                    "vendor": "示例终端安全",
+                    "is_microsoft": false,
+                    "security_vendor": "示例终端安全",
+                    "installed_product": "示例终端安全客户端"
+                  }
+                },
+                {
+                  "module": "kernelbase.dll",
+                  "function": "CreateFileW",
+                  "kind": "jmp_indirect",
+                  "bytes": "ff 25 00 00 00 00",
+                  "target": "0x000001c4b0001000",
+                  "target_module": null,
+                  "target_file": null
+                }
+              ],
+              "modified_unknown": 2,
+              "error": null
+            }
+          },
+          {
+            "pid": 4,
+            "ppid": 0,
+            "name": "protected_service.exe",
+            "path": "",
+            "command_line": "",
+            "bitness": 64,
+            "session": 0,
+            "start_time": "",
+            "file": null,
+            "access_error": "打开进程失败：拒绝访问。(5)",
+            "modules": [],
+            "module_summary": {
+              "total": 0,
+              "self": 0,
+              "microsoft": 0,
+              "third_party": 0,
+              "unknown": 0
+            },
+            "unlisted_images": [],
+            "private_exec": {
+              "regions": 0,
+              "bytes": 0
+            },
+            "hooks": null
+          }
+        ]
+      }
+    },
+    "probe_canary": {
+      "status": "ok",
+      "elapsed_ms": 1500,
+      "error": null,
+      "data": {
+        "children": [
+          {
+            "kind": "console",
+            "ok": true,
+            "error": null,
+            "create_ms": 38.4,
+            "exit_code": 0,
+            "process": {
+              "pid": 9007,
+              "ppid": 8124,
+              "name": "envdoctor.exe",
+              "path": "C:\\Users\\zhangsan\\Desktop\\envdoctor.exe",
+              "command_line": "envdoctor.exe __canary console",
+              "bitness": 64,
+              "session": 1,
+              "start_time": "2026-11-10 09:20:01",
+              "file": null,
+              "access_error": null,
+              "modules": [
+                {
+                  "base": "0x00007ff7c0000000",
+                  "size": 4194304,
+                  "category": "self",
+                  "file": {
+                    "path": "C:\\Users\\zhangsan\\Desktop\\envdoctor.exe",
+                    "exists": true,
+                    "company": "示例诊断工具",
+                    "product": "",
+                    "description": "",
+                    "version": "0.1.0.0",
+                    "sig": {
+                      "status": "unsigned",
+                      "signer": "",
+                      "catalog": false,
+                      "code": 2148204800
+                    },
+                    "vendor": "示例诊断工具",
+                    "is_microsoft": false,
+                    "security_vendor": null,
+                    "installed_product": null
+                  }
+                },
+                {
+                  "base": "0x00007ffa12340000",
+                  "size": 2097152,
+                  "category": "microsoft",
+                  "file": {
+                    "path": "C:\\Windows\\System32\\ntdll.dll",
+                    "exists": true,
+                    "company": "Microsoft Corporation",
+                    "product": "",
+                    "description": "",
+                    "version": "10.0.19041.3803",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "Microsoft Corporation",
+                      "catalog": true,
+                      "code": 0
+                    },
+                    "vendor": "Microsoft Corporation",
+                    "is_microsoft": true,
+                    "security_vendor": null,
+                    "installed_product": null
+                  }
+                },
+                {
+                  "base": "0x00007ffa11000000",
+                  "size": 786432,
+                  "category": "microsoft",
+                  "file": {
+                    "path": "C:\\Windows\\System32\\kernel32.dll",
+                    "exists": true,
+                    "company": "Microsoft Corporation",
+                    "product": "",
+                    "description": "",
+                    "version": "10.0.19041.3803",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "Microsoft Corporation",
+                      "catalog": true,
+                      "code": 0
+                    },
+                    "vendor": "Microsoft Corporation",
+                    "is_microsoft": true,
+                    "security_vendor": null,
+                    "installed_product": null
+                  }
+                },
+                {
+                  "base": "0x00007ffa10000000",
+                  "size": 2883584,
+                  "category": "microsoft",
+                  "file": {
+                    "path": "C:\\Windows\\System32\\kernelbase.dll",
+                    "exists": true,
+                    "company": "Microsoft Corporation",
+                    "product": "",
+                    "description": "",
+                    "version": "10.0.19041.3803",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "Microsoft Corporation",
+                      "catalog": true,
+                      "code": 0
+                    },
+                    "vendor": "Microsoft Corporation",
+                    "is_microsoft": true,
+                    "security_vendor": null,
+                    "installed_product": null
+                  }
+                },
+                {
+                  "base": "0x00007ffa0f000000",
+                  "size": 1048576,
+                  "category": "microsoft",
+                  "file": {
+                    "path": "C:\\Windows\\System32\\user32.dll",
+                    "exists": true,
+                    "company": "Microsoft Corporation",
+                    "product": "",
+                    "description": "",
+                    "version": "10.0.19041.3803",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "Microsoft Corporation",
+                      "catalog": true,
+                      "code": 0
+                    },
+                    "vendor": "Microsoft Corporation",
+                    "is_microsoft": true,
+                    "security_vendor": null,
+                    "installed_product": null
+                  }
+                },
+                {
+                  "base": "0x00007ffa05000000",
+                  "size": 458752,
+                  "category": "third_party",
+                  "file": {
+                    "path": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                    "exists": true,
+                    "company": "Example Endpoint Security Co.",
+                    "product": "",
+                    "description": "进程内监控模块",
+                    "version": "7.2.1.4012",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "示例终端安全",
+                      "catalog": false,
+                      "code": 0
+                    },
+                    "vendor": "示例终端安全",
+                    "is_microsoft": false,
+                    "security_vendor": "示例终端安全",
+                    "installed_product": "示例终端安全客户端"
+                  }
+                }
+              ],
+              "module_summary": {
+                "total": 6,
+                "self": 1,
+                "microsoft": 4,
+                "third_party": 1,
+                "unknown": 0
+              },
+              "unlisted_images": [],
+              "private_exec": {
+                "regions": 0,
+                "bytes": 0
+              },
+              "hooks": null
+            }
+          },
+          {
+            "kind": "gui",
+            "ok": true,
+            "error": null,
+            "create_ms": 52.1,
+            "exit_code": 0,
+            "process": {
+              "pid": 9003,
+              "ppid": 8124,
+              "name": "envdoctor.exe",
+              "path": "C:\\Users\\zhangsan\\Desktop\\envdoctor.exe",
+              "command_line": "envdoctor.exe __canary gui",
+              "bitness": 64,
+              "session": 1,
+              "start_time": "2026-11-10 09:20:01",
+              "file": null,
+              "access_error": null,
+              "modules": [
+                {
+                  "base": "0x00007ff7c0000000",
+                  "size": 4194304,
+                  "category": "self",
+                  "file": {
+                    "path": "C:\\Users\\zhangsan\\Desktop\\envdoctor.exe",
+                    "exists": true,
+                    "company": "示例诊断工具",
+                    "product": "",
+                    "description": "",
+                    "version": "0.1.0.0",
+                    "sig": {
+                      "status": "unsigned",
+                      "signer": "",
+                      "catalog": false,
+                      "code": 2148204800
+                    },
+                    "vendor": "示例诊断工具",
+                    "is_microsoft": false,
+                    "security_vendor": null,
+                    "installed_product": null
+                  }
+                },
+                {
+                  "base": "0x00007ffa12340000",
+                  "size": 2097152,
+                  "category": "microsoft",
+                  "file": {
+                    "path": "C:\\Windows\\System32\\ntdll.dll",
+                    "exists": true,
+                    "company": "Microsoft Corporation",
+                    "product": "",
+                    "description": "",
+                    "version": "10.0.19041.3803",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "Microsoft Corporation",
+                      "catalog": true,
+                      "code": 0
+                    },
+                    "vendor": "Microsoft Corporation",
+                    "is_microsoft": true,
+                    "security_vendor": null,
+                    "installed_product": null
+                  }
+                },
+                {
+                  "base": "0x00007ffa11000000",
+                  "size": 786432,
+                  "category": "microsoft",
+                  "file": {
+                    "path": "C:\\Windows\\System32\\kernel32.dll",
+                    "exists": true,
+                    "company": "Microsoft Corporation",
+                    "product": "",
+                    "description": "",
+                    "version": "10.0.19041.3803",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "Microsoft Corporation",
+                      "catalog": true,
+                      "code": 0
+                    },
+                    "vendor": "Microsoft Corporation",
+                    "is_microsoft": true,
+                    "security_vendor": null,
+                    "installed_product": null
+                  }
+                },
+                {
+                  "base": "0x00007ffa10000000",
+                  "size": 2883584,
+                  "category": "microsoft",
+                  "file": {
+                    "path": "C:\\Windows\\System32\\kernelbase.dll",
+                    "exists": true,
+                    "company": "Microsoft Corporation",
+                    "product": "",
+                    "description": "",
+                    "version": "10.0.19041.3803",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "Microsoft Corporation",
+                      "catalog": true,
+                      "code": 0
+                    },
+                    "vendor": "Microsoft Corporation",
+                    "is_microsoft": true,
+                    "security_vendor": null,
+                    "installed_product": null
+                  }
+                },
+                {
+                  "base": "0x00007ffa0f000000",
+                  "size": 1048576,
+                  "category": "microsoft",
+                  "file": {
+                    "path": "C:\\Windows\\System32\\user32.dll",
+                    "exists": true,
+                    "company": "Microsoft Corporation",
+                    "product": "",
+                    "description": "",
+                    "version": "10.0.19041.3803",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "Microsoft Corporation",
+                      "catalog": true,
+                      "code": 0
+                    },
+                    "vendor": "Microsoft Corporation",
+                    "is_microsoft": true,
+                    "security_vendor": null,
+                    "installed_product": null
+                  }
+                },
+                {
+                  "base": "0x00007ffa05000000",
+                  "size": 458752,
+                  "category": "third_party",
+                  "file": {
+                    "path": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+                    "exists": true,
+                    "company": "Example Endpoint Security Co.",
+                    "product": "",
+                    "description": "进程内监控模块",
+                    "version": "7.2.1.4012",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "示例终端安全",
+                      "catalog": false,
+                      "code": 0
+                    },
+                    "vendor": "示例终端安全",
+                    "is_microsoft": false,
+                    "security_vendor": "示例终端安全",
+                    "installed_product": "示例终端安全客户端"
+                  }
+                }
+              ],
+              "module_summary": {
+                "total": 6,
+                "self": 1,
+                "microsoft": 4,
+                "third_party": 1,
+                "unknown": 0
+              },
+              "unlisted_images": [],
+              "private_exec": {
+                "regions": 0,
+                "bytes": 0
+              },
+              "hooks": null
+            }
+          },
+          {
+            "kind": "net",
+            "ok": true,
+            "error": null,
+            "create_ms": 52.1,
+            "exit_code": 0,
+            "process": {
+              "pid": 9003,
+              "ppid": 8124,
+              "name": "envdoctor.exe",
+              "path": "C:\\Users\\zhangsan\\Desktop\\envdoctor.exe",
+              "command_line": "envdoctor.exe __canary net",
+              "bitness": 64,
+              "session": 1,
+              "start_time": "2026-11-10 09:20:01",
+              "file": null,
+              "access_error": null,
+              "modules": [
+                {
+                  "base": "0x00007ff7c0000000",
+                  "size": 4194304,
+                  "category": "self",
+                  "file": {
+                    "path": "C:\\Users\\zhangsan\\Desktop\\envdoctor.exe",
+                    "exists": true,
+                    "company": "示例诊断工具",
+                    "product": "",
+                    "description": "",
+                    "version": "0.1.0.0",
+                    "sig": {
+                      "status": "unsigned",
+                      "signer": "",
+                      "catalog": false,
+                      "code": 2148204800
+                    },
+                    "vendor": "示例诊断工具",
+                    "is_microsoft": false,
+                    "security_vendor": null,
+                    "installed_product": null
+                  }
+                },
+                {
+                  "base": "0x00007ffa12340000",
+                  "size": 2097152,
+                  "category": "microsoft",
+                  "file": {
+                    "path": "C:\\Windows\\System32\\ntdll.dll",
+                    "exists": true,
+                    "company": "Microsoft Corporation",
+                    "product": "",
+                    "description": "",
+                    "version": "10.0.19041.3803",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "Microsoft Corporation",
+                      "catalog": true,
+                      "code": 0
+                    },
+                    "vendor": "Microsoft Corporation",
+                    "is_microsoft": true,
+                    "security_vendor": null,
+                    "installed_product": null
+                  }
+                },
+                {
+                  "base": "0x00007ffa11000000",
+                  "size": 786432,
+                  "category": "microsoft",
+                  "file": {
+                    "path": "C:\\Windows\\System32\\kernel32.dll",
+                    "exists": true,
+                    "company": "Microsoft Corporation",
+                    "product": "",
+                    "description": "",
+                    "version": "10.0.19041.3803",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "Microsoft Corporation",
+                      "catalog": true,
+                      "code": 0
+                    },
+                    "vendor": "Microsoft Corporation",
+                    "is_microsoft": true,
+                    "security_vendor": null,
+                    "installed_product": null
+                  }
+                },
+                {
+                  "base": "0x00007ffa10000000",
+                  "size": 2883584,
+                  "category": "microsoft",
+                  "file": {
+                    "path": "C:\\Windows\\System32\\kernelbase.dll",
+                    "exists": true,
+                    "company": "Microsoft Corporation",
+                    "product": "",
+                    "description": "",
+                    "version": "10.0.19041.3803",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "Microsoft Corporation",
+                      "catalog": true,
+                      "code": 0
+                    },
+                    "vendor": "Microsoft Corporation",
+                    "is_microsoft": true,
+                    "security_vendor": null,
+                    "installed_product": null
+                  }
+                },
+                {
+                  "base": "0x00007ffa0f000000",
+                  "size": 1048576,
+                  "category": "microsoft",
+                  "file": {
+                    "path": "C:\\Windows\\System32\\user32.dll",
+                    "exists": true,
+                    "company": "Microsoft Corporation",
+                    "product": "",
+                    "description": "",
+                    "version": "10.0.19041.3803",
+                    "sig": {
+                      "status": "valid",
+                      "signer": "Microsoft Corporation",
+                      "catalog": true,
+                      "code": 0
+                    },
+                    "vendor": "Microsoft Corporation",
+                    "is_microsoft": true,
+                    "security_vendor": null,
+                    "installed_product": null
+                  }
+                }
+              ],
+              "module_summary": {
+                "total": 5,
+                "self": 1,
+                "microsoft": 4,
+                "third_party": 0,
+                "unknown": 0
+              },
+              "unlisted_images": [],
+              "private_exec": {
+                "regions": 0,
+                "bytes": 0
+              },
+              "hooks": null
+            }
+          }
+        ],
+        "injected": [
+          {
+            "file": {
+              "path": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+              "exists": true,
+              "company": "Example Endpoint Security Co.",
+              "product": "",
+              "description": "进程内监控模块",
+              "version": "7.2.1.4012",
+              "sig": {
+                "status": "valid",
+                "signer": "示例终端安全",
+                "catalog": false,
+                "code": 0
+              },
+              "vendor": "示例终端安全",
+              "is_microsoft": false,
+              "security_vendor": "示例终端安全",
+              "installed_product": "示例终端安全客户端"
+            },
+            "seen_in": [
+              "console",
+              "gui"
+            ]
+          }
+        ],
+        "hooked_functions": 6,
+        "hook_owners": [
+          {
+            "target_module": "C:\\Program Files\\ExampleEndpointSecurity\\sxhook64.dll",
+            "count": 6
+          }
+        ]
+      }
+    },
+    "probe_file": {
+      "status": "ok",
+      "elapsed_ms": 6200,
+      "error": null,
+      "data": {
+        "dir": "D:\\测试目录",
+        "work_dir": "D:\\测试目录\\envdoctor-probe-3f2a",
+        "volume": {
+          "fs": "NTFS",
+          "type": "fixed"
+        },
+        "extensions": [
+          {
+            "ext": ".docx",
+            "steps": [
+              {
+                "step": "create_write",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 1.2000000000000002,
+                "detail": ""
+              },
+              {
+                "step": "read_back",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 1.05,
+                "detail": ""
+              },
+              {
+                "step": "mmap_read",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 1.05,
+                "detail": ""
+              },
+              {
+                "step": "rename",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 0.9,
+                "detail": ""
+              },
+              {
+                "step": "replace_save",
+                "ok": false,
+                "error_code": 5,
+                "error": "拒绝访问。",
+                "ms": 12.5,
+                "detail": "目标文件被其他进程占用"
+              },
+              {
+                "step": "attributes",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 1.1,
+                "detail": ""
+              },
+              {
+                "step": "delete",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 0.9,
+                "detail": ""
+              }
+            ]
+          },
+          {
+            "ext": ".xlsx",
+            "steps": [
+              {
+                "step": "create_write",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 1.2000000000000002,
+                "detail": ""
+              },
+              {
+                "step": "read_back",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 1.05,
+                "detail": ""
+              },
+              {
+                "step": "mmap_read",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 1.05,
+                "detail": ""
+              },
+              {
+                "step": "rename",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 0.9,
+                "detail": ""
+              },
+              {
+                "step": "replace_save",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 1.2000000000000002,
+                "detail": ""
+              },
+              {
+                "step": "attributes",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 1.1,
+                "detail": ""
+              },
+              {
+                "step": "delete",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 0.9,
+                "detail": ""
+              }
+            ]
+          },
+          {
+            "ext": ".txt",
+            "steps": [
+              {
+                "step": "create_write",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 1.2000000000000002,
+                "detail": ""
+              },
+              {
+                "step": "read_back",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 1.05,
+                "detail": ""
+              },
+              {
+                "step": "mmap_read",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 1.05,
+                "detail": ""
+              },
+              {
+                "step": "rename",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 0.9,
+                "detail": ""
+              },
+              {
+                "step": "replace_save",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 1.2000000000000002,
+                "detail": ""
+              },
+              {
+                "step": "attributes",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 1.1,
+                "detail": ""
+              },
+              {
+                "step": "delete",
+                "ok": true,
+                "error_code": 0,
+                "error": "",
+                "ms": 0.9,
+                "detail": ""
+              }
+            ]
+          }
+        ],
+        "small_files": {
+          "count": 200,
+          "size": 4096,
+          "total_ms": 1460.0,
+          "avg_ms": 7.3,
+          "errors": 0
+        },
+        "samples": [
+          {
+            "path": "D:\\合同\\报价单.docx",
+            "size": 38211,
+            "ext": ".docx",
+            "expected_magic": "50 4b 03 04",
+            "magic_ok": true,
+            "head_hex": "50 4b 03 04 14 00 06 00 08 00 00 00 21 00",
+            "head_text": "PK..........!.",
+            "entropy": 7.92,
+            "attributes": [],
+            "streams": [
+              ":Zone.Identifier:$DATA"
+            ],
+            "verdict": "match",
+            "verdict_zh": "文件头与扩展名一致",
+            "error": null
+          },
+          {
+            "path": "D:\\合同\\客户名单.xlsx",
+            "size": 51200,
+            "ext": ".xlsx",
+            "expected_magic": "50 4b 03 04",
+            "magic_ok": false,
+            "head_hex": "8f 2a c1 9d 47 e0 13 b8 5a 6c 0e f4 71 22",
+            "head_text": ".*..G...Zl..q\"",
+            "entropy": 7.99,
+            "attributes": [],
+            "streams": [],
+            "verdict": "mismatch_random",
+            "verdict_zh": "文件头不符且内容接近随机数据，疑似被加密",
+            "error": null
+          },
+          {
+            "path": "D:\\合同\\备忘.txt",
+            "size": 1204,
+            "ext": ".txt",
+            "expected_magic": null,
+            "magic_ok": null,
+            "head_hex": "e5 a4 87 e5 bf 98 ef bc 9a 0d 0a",
+            "head_text": "...........",
+            "entropy": 4.31,
+            "attributes": [
+              "encrypted_efs"
+            ],
+            "streams": [],
+            "verdict": "unknown",
+            "verdict_zh": "没有该扩展名的已知文件头",
+            "error": null
+          }
+        ],
+        "cleanup_ok": true
+      }
+    },
+    "probe_net": {
+      "status": "ok",
+      "elapsed_ms": 25000,
+      "error": null,
+      "data": {
+        "targets": [
+          {
+            "url": "https://files.example.com/",
+            "scheme": "https",
+            "host": "files.example.com",
+            "port": 443,
+            "path": "/",
+            "proxy_for_url": {
+              "mode": "proxy",
+              "proxy": "10.20.0.1:3128",
+              "source": "pac",
+              "ms": 41.0,
+              "error": null
+            },
+            "dns": {
+              "ok": true,
+              "ms": 12.0,
+              "error_code": 0,
+              "error": "",
+              "addresses": [
+                {
+                  "ip": "198.18.0.37",
+                  "family": 4,
+                  "note": "保留地址段 198.18.0.0/15，常见于代理或安全网关的虚拟地址"
+                }
+              ]
+            },
+            "tcp": [
+              {
+                "ip": "198.18.0.37",
+                "port": 443,
+                "ok": true,
+                "ms": 3.2,
+                "error_code": 0,
+                "error": ""
+              }
+            ],
+            "http_direct": {
+              "ok": false,
+              "status": 0,
+              "ms": 21000.0,
+              "error_code": 12029,
+              "error": "无法连接到服务器",
+              "bytes": 0,
+              "via_proxy": "",
+              "headers": {},
+              "tls": null
+            },
+            "http_proxy": {
+              "ok": true,
+              "status": 200,
+              "ms": 310.0,
+              "error_code": 0,
+              "error": "",
+              "bytes": 1256,
+              "via_proxy": "10.20.0.1:3128",
+              "headers": {
+                "server": "nginx",
+                "via": "1.1 proxy.example.com",
+                "content-type": "text/html"
+              },
+              "tls": {
+                "validated": true,
+                "validation_error": "",
+                "chain": [
+                  {
+                    "subject": "CN=files.example.com",
+                    "issuer": "CN=示例终端安全 Root CA",
+                    "sha1": "1111111111111111111111111111111111111111",
+                    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "not_before": "2026-10-01",
+                    "not_after": "2026-12-30"
+                  },
+                  {
+                    "subject": "CN=示例终端安全 Root CA",
+                    "issuer": "CN=示例终端安全 Root CA",
+                    "sha1": "2222222222222222222222222222222222222222",
+                    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                    "not_before": "2023-05-01",
+                    "not_after": "2033-05-01"
+                  }
+                ],
+                "root_subject": "CN=示例终端安全 Root CA",
+                "root_in_authroot": false,
+                "intercept_suspected": true
+              }
+            },
+            "curl": null
+          },
+          {
+            "url": "https://missing.example.invalid/",
+            "scheme": "https",
+            "host": "missing.example.invalid",
+            "port": 443,
+            "path": "/",
+            "proxy_for_url": {
+              "mode": "direct",
+              "proxy": "",
+              "source": "none",
+              "ms": 0.4,
+              "error": null
+            },
+            "dns": {
+              "ok": false,
+              "ms": 2040.0,
+              "error_code": 11001,
+              "error": "不知道这样的主机。",
+              "addresses": []
+            },
+            "tcp": [],
+            "http_direct": {
+              "ok": false,
+              "status": 0,
+              "ms": 2050.0,
+              "error_code": 12007,
+              "error": "服务器名称无法解析",
+              "bytes": 0,
+              "via_proxy": "",
+              "headers": {},
+              "tls": null
+            },
+            "http_proxy": null,
+            "curl": null
+          }
+        ]
+      }
+    },
+    "probe_ipc": {
+      "status": "ok",
+      "elapsed_ms": 2100,
+      "error": null,
+      "data": {
+        "tests": [
+          {
+            "name": "loopback_tcp_v4",
+            "ok": true,
+            "ms": 1.2,
+            "error_code": 0,
+            "error": "",
+            "detail": ""
+          },
+          {
+            "name": "loopback_tcp_v6",
+            "ok": true,
+            "ms": 1.4,
+            "error_code": 0,
+            "error": "",
+            "detail": ""
+          },
+          {
+            "name": "named_pipe",
+            "ok": false,
+            "ms": 5.0,
+            "error_code": 5,
+            "error": "拒绝访问。",
+            "detail": "CreateNamedPipe 失败"
+          },
+          {
+            "name": "shared_memory",
+            "ok": true,
+            "ms": 0.4,
+            "error_code": 0,
+            "error": "",
+            "detail": ""
+          },
+          {
+            "name": "create_process",
+            "ok": true,
+            "ms": 320.0,
+            "error_code": 0,
+            "error": "",
+            "detail": ""
+          },
+          {
+            "name": "open_process",
+            "ok": true,
+            "ms": 0.2,
+            "error_code": 0,
+            "error": "",
+            "detail": ""
+          }
+        ],
+        "process_create": {
+          "runs": 5,
+          "self_avg_ms": 320.5,
+          "cmd_avg_ms": 288.0
+        }
+      }
+    }
+  },
+  "findings": []
+}
