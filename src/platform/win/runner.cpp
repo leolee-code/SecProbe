@@ -2,6 +2,7 @@
 #include "platform/win/win_common.h"
 
 #include <objbase.h>
+#include <process.h>
 
 #include <exception>
 #include <memory>
@@ -22,7 +23,7 @@ struct SectionState {
     std::string error;
 };
 
-DWORD WINAPI sectionThread(LPVOID param) {
+unsigned __stdcall sectionThread(void* param) {
     // param 是 new 出来的 shared_ptr，由本线程负责释放。
     std::unique_ptr<std::shared_ptr<SectionState>> holder(static_cast<std::shared_ptr<SectionState>*>(param));
     SectionState& st = **holder;
@@ -98,17 +99,19 @@ Json runSection(const std::string& name, const std::function<Json()>& fn, unsign
     }
 
     // 只预留 4MB 栈地址空间，按需提交。
-    DWORD tid = 0;
-    HANDLE h = CreateThread(nullptr, 4u * 1024 * 1024, sectionThread, param, STACK_SIZE_PARAM_IS_A_RESERVATION, &tid);
-    if (h == nullptr) {
-        const DWORD code = GetLastError();
+    unsigned tid = 0;
+    uintptr_t raw = _beginthreadex(nullptr, 4u * 1024 * 1024, sectionThread, param,
+                                   STACK_SIZE_PARAM_IS_A_RESERVATION, &tid);
+    if (raw == 0) {
+        DWORD code = GetLastError();
+        if (code == 0) code = ERROR_NOT_ENOUGH_MEMORY;
         delete param;
         const std::string err =
             "创建工作线程失败：" + winErrorMessage(code) + " (" + std::to_string(code) + ")";
         logInfo("[%s] 失败：%s", name.c_str(), err.c_str());
         return makeSection("error", sw.ms(), &err, Json(nullptr));
     }
-    UniqueHandle thread(h);
+    UniqueHandle thread(reinterpret_cast<HANDLE>(raw));
 
     const DWORD wait = WaitForSingleObject(thread.get(), timeoutMs == 0 ? INFINITE : static_cast<DWORD>(timeoutMs));
     const double elapsed = sw.ms();

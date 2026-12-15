@@ -543,6 +543,64 @@ static void testAnalyzeRules() {
     CHECK_EQ(ed::analyze(p1).size(), size_t(0));
     Json p2 = Json::parse("{\"sections\":{\"policy\":{\"status\":\"ok\",\"data\":{\"defender\":{\"preferences\":{\"EnableControlledFolderAccess\":1}}}}}}");
     CHECK(hasFinding(ed::analyze(p2), "warn", "受控文件夹访问"));
+
+    // probe_net：HTTP 请求失败、代理失败与 libcurl 对比
+    // 1. DNS+TCP 成功但直连 HTTP 失败（无代理），应报 high；DNS 已失败时不重复报 HTTP 请求失败
+    Json net1 = Json::parse(
+        "{\"sections\":{\"probe_net\":{\"status\":\"ok\",\"data\":{\"targets\":["
+        "{\"url\":\"https://a.example.com/\",\"host\":\"a.example.com\",\"dns\":{\"ok\":true},\"tcp\":[{\"ok\":true}],"
+        "\"http_direct\":{\"ok\":false,\"error_code\":12030,\"error\":\"连接意外终止\",\"tls\":null},\"http_proxy\":null},"
+        "{\"url\":\"https://b.example.com/\",\"host\":\"b.example.com\",\"dns\":{\"ok\":false,\"error_code\":11001,\"error\":\"未知主机\"},\"tcp\":[],"
+        "\"http_direct\":{\"ok\":false,\"error_code\":12007,\"error\":\"解析失败\",\"tls\":null},\"http_proxy\":null}"
+        "]}}}}");
+    Json nf1 = ed::analyze(net1);
+    CHECK(hasFinding(nf1, "high", "HTTP 请求失败：a.example.com"));
+    CHECK(hasFinding(nf1, "high", "DNS 解析失败：b.example.com"));
+    CHECK(!hasFinding(nf1, "high", "HTTP 请求失败：b.example.com"));
+
+    // 2. 直连与代理均失败（DNS+TCP 成功） vs DNS 失败且代理也失败
+    Json net2 = Json::parse(
+        "{\"sections\":{\"probe_net\":{\"status\":\"ok\",\"data\":{\"targets\":["
+        "{\"url\":\"https://c.example.com/\",\"host\":\"c.example.com\",\"dns\":{\"ok\":true},\"tcp\":[{\"ok\":true}],"
+        "\"http_direct\":{\"ok\":false,\"error_code\":12030,\"error\":\"连接重置\",\"tls\":null},"
+        "\"http_proxy\":{\"ok\":false,\"via_proxy\":\"10.0.0.1:8080\",\"error_code\":12029,\"error\":\"无法连接\",\"tls\":null}},"
+        "{\"url\":\"https://d.example.com/\",\"host\":\"d.example.com\",\"dns\":{\"ok\":false,\"error_code\":11001,\"error\":\"未知主机\"},\"tcp\":[],"
+        "\"http_direct\":{\"ok\":false,\"error_code\":12007,\"error\":\"解析失败\",\"tls\":null},"
+        "\"http_proxy\":{\"ok\":false,\"via_proxy\":\"10.0.0.1:8080\",\"error_code\":12002,\"error\":\"超时\",\"tls\":null}}"
+        "]}}}}");
+    Json nf2 = ed::analyze(net2);
+    CHECK(hasFinding(nf2, "high", "HTTP 请求失败（直连与代理均失败）：c.example.com"));
+    CHECK(hasFinding(nf2, "high", "DNS 解析失败：d.example.com"));
+    CHECK(hasFinding(nf2, "high", "经系统代理请求失败：d.example.com"));
+
+    // 3. 直连成功但代理失败
+    Json net3 = Json::parse(
+        "{\"sections\":{\"probe_net\":{\"status\":\"ok\",\"data\":{\"targets\":["
+        "{\"url\":\"https://e.example.com/\",\"host\":\"e.example.com\",\"dns\":{\"ok\":true},\"tcp\":[{\"ok\":true}],"
+        "\"http_direct\":{\"ok\":true,\"tls\":null},"
+        "\"http_proxy\":{\"ok\":false,\"via_proxy\":\"10.0.0.1:8080\",\"error_code\":12029,\"error\":\"无法连接\",\"tls\":null}}"
+        "]}}}}");
+    CHECK(hasFinding(ed::analyze(net3), "warn", "经系统代理请求失败（直连成功）：e.example.com"));
+
+    // 4. WinHTTP 直连成功但 libcurl 失败
+    Json net4 = Json::parse(
+        "{\"sections\":{\"probe_net\":{\"status\":\"ok\",\"data\":{\"targets\":["
+        "{\"url\":\"https://f.example.com/\",\"host\":\"f.example.com\",\"dns\":{\"ok\":true},\"tcp\":[{\"ok\":true}],"
+        "\"http_direct\":{\"ok\":true,\"tls\":null},\"http_proxy\":null,"
+        "\"curl\":{\"ok\":false,\"error_code\":60,\"error\":\"SSL peer certificate or SSH remote key was not OK\"}}"
+        "]}}}}");
+    CHECK(hasFinding(ed::analyze(net4), "warn", "WinHTTP 直连成功但 libcurl 请求失败：f.example.com"));
+
+    // 5. WinHTTP 直连失败但 libcurl 成功（不重复报 HTTP 请求失败）
+    Json net5 = Json::parse(
+        "{\"sections\":{\"probe_net\":{\"status\":\"ok\",\"data\":{\"targets\":["
+        "{\"url\":\"https://g.example.com/\",\"host\":\"g.example.com\",\"dns\":{\"ok\":true},\"tcp\":[{\"ok\":true}],"
+        "\"http_direct\":{\"ok\":false,\"error_code\":12175,\"error\":\"安全通道错误\",\"tls\":null},\"http_proxy\":null,"
+        "\"curl\":{\"ok\":true,\"status\":200}}"
+        "]}}}}");
+    Json nf5 = ed::analyze(net5);
+    CHECK(hasFinding(nf5, "warn", "WinHTTP 直连失败但 libcurl 请求成功：g.example.com"));
+    CHECK(!hasFinding(nf5, "high", "HTTP 请求失败：g.example.com"));
 }
 
 static void testAnalyzeSample() {

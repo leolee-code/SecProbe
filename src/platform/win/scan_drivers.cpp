@@ -126,6 +126,21 @@ bool queryConfig(SC_HANDLE scm, const std::wstring& name, DWORD& startType, std:
     return false;
 }
 
+// OpenServiceW / QueryServiceConfigW 被拒绝时，退回读取服务注册表项下的 Start 与 ImagePath。
+bool queryConfigFromRegistry(const std::wstring& name, bool isDriver, DWORD& startType, std::wstring& rawPath) {
+    if (name.empty()) return false;
+    const std::wstring key = L"SYSTEM\\CurrentControlSet\\Services\\" + name;
+    if (!regKeyExists(HKEY_LOCAL_MACHINE, key, KEY_WOW64_64KEY)) return false;
+    DWORD st = static_cast<DWORD>(-1);
+    const bool hasStart = regReadDword(HKEY_LOCAL_MACHINE, key, L"Start", st, KEY_WOW64_64KEY);
+    std::wstring img;
+    const bool hasImg = regReadString(HKEY_LOCAL_MACHINE, key, L"ImagePath", img, KEY_WOW64_64KEY);
+    if (!hasStart && !hasImg && !isDriver) return false;
+    startType = st;
+    rawPath = img;
+    return true;
+}
+
 std::wstring resolveServiceDll(const std::wstring& dll) {
     std::wstring p = expandEnv(dll);
     // 去掉可能的引号
@@ -170,7 +185,7 @@ Json collectDrivers(bool includeMicrosoft) {
     Json notes = Json::array();
     Json items = Json::array();
     uint64_t totalDrivers = 0, totalServices = 0, hidden = 0;
-    size_t skipped = 0, denied = 0;
+    size_t skipped = 0, denied = 0, regFallback = 0;
     DWORD firstErr = 0;
     std::wstring firstSkippedName;
 
@@ -186,13 +201,17 @@ Json collectDrivers(bool includeMicrosoft) {
         std::wstring raw;
         DWORD err = 0;
         if (!queryConfig(scm.get(), e.name, startType, raw, &err)) {
-            if (skipped == 0) {
-                firstErr = err;
-                firstSkippedName = e.name;
-            }
-            ++skipped;
             if (err == ERROR_ACCESS_DENIED) ++denied;
-            continue;
+            if (queryConfigFromRegistry(e.name, isDriver, startType, raw)) {
+                ++regFallback;
+            } else {
+                if (skipped == 0) {
+                    firstErr = err;
+                    firstSkippedName = e.name;
+                }
+                ++skipped;
+                continue;
+            }
         }
 
         std::wstring path = normalizeImagePath(raw, isDriver, e.name);
@@ -227,6 +246,10 @@ Json collectDrivers(bool includeMicrosoft) {
         items.push(item);
     }
 
+    if (regFallback > 0) {
+        notes.push("有 " + std::to_string(regFallback) +
+                   " 个服务或驱动无法通过服务控制管理器读取配置，已改从注册表读取。");
+    }
     if (skipped > 0) {
         std::string msg = "有 " + std::to_string(skipped) + " 个服务或驱动无法打开配置，已跳过（首个：" +
                           utf8(firstSkippedName) + "，" + winErrorMessage(firstErr) + " (" +

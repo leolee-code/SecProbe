@@ -238,21 +238,53 @@ const char* levelMark(const std::string& level) {
     return "[信息]";
 }
 
+void writeStream(DWORD stdId, const std::string& text) {
+    if (text.empty()) return;
+    HANDLE h = GetStdHandle(stdId);
+    if (h == nullptr || h == INVALID_HANDLE_VALUE) return;
+    DWORD mode = 0;
+    if (GetConsoleMode(h, &mode)) {
+        std::wstring w = wide(text);
+        size_t pos = 0;
+        while (pos < w.size()) {
+            size_t n = w.size() - pos;
+            if (n > 8192) {
+                n = 8192;
+                // 不要把代理对拆到两次写入里。
+                if (w[pos + n - 1] >= 0xD800 && w[pos + n - 1] <= 0xDBFF) --n;
+            }
+            DWORD written = 0;
+            if (!WriteConsoleW(h, w.data() + pos, static_cast<DWORD>(n), &written, nullptr) || written == 0) break;
+            pos += written;
+        }
+    } else {
+        size_t pos = 0;
+        while (pos < text.size()) {
+            const size_t remaining = text.size() - pos;
+            const DWORD n = remaining > 65536 ? 65536u : static_cast<DWORD>(remaining);
+            DWORD written = 0;
+            if (!WriteFile(h, text.data() + pos, n, &written, nullptr) || written == 0) break;
+            pos += written;
+        }
+    }
+}
+
+void printOut(const std::string& text) { writeStream(STD_OUTPUT_HANDLE, text); }
+
 int realMain(const std::vector<std::wstring>& args) {
     Options o;
     std::string err;
     Parsed p = parseArgs(args, o, err);
     if (p == Parsed::Help) {
-        std::fputs(kHelpText, stdout);
+        printOut(kHelpText);
         return 0;
     }
     if (p == Parsed::Version) {
-        std::printf("%s %s\n", kToolName, kToolVersion);
+        printOut(std::string(kToolName) + " " + kToolVersion + "\n");
         return 0;
     }
     if (p == Parsed::UsageError) {
-        std::fprintf(stderr, "用法错误：%s\n\n", err.c_str());
-        std::fputs(kHelpText, stderr);
+        writeStream(STD_ERROR_HANDLE, "用法错误：" + err + "\n\n" + kHelpText);
         return 1;
     }
 
@@ -340,7 +372,7 @@ int realMain(const std::vector<std::wstring>& args) {
         if (zipMode) zipPath = joinPath(outDir, stem + L".zip");
     }
     if (!outDir.empty() && !ensureDir(outDir)) {
-        std::fprintf(stderr, "无法创建输出目录：%s\n", utf8(outDir).c_str());
+        writeStream(STD_ERROR_HANDLE, "无法创建输出目录：" + utf8(outDir) + "\n");
         return 2;
     }
 
@@ -379,23 +411,27 @@ int realMain(const std::vector<std::wstring>& args) {
             }
         }
     } catch (const std::exception& e) {
-        std::fprintf(stderr, "输出文件失败：%s\n", e.what());
+        writeStream(STD_ERROR_HANDLE, std::string("输出文件失败：") + e.what() + "\n");
         return 2;
     }
 
     // ---- 控制台摘要 ----
     const Json& findings = report.at("findings");
-    std::printf("\n共 %llu 条发现：\n", static_cast<unsigned long long>(findings.size()));
+    std::string summary = "\n共 " + std::to_string(findings.size()) + " 条发现：\n";
     for (const Json& f : findings.elements()) {
-        std::printf("%s %s：%s\n", levelMark(f.at("level").str()), f.at("area").str().c_str(),
-                    f.at("title").str().c_str());
+        summary += std::string(levelMark(f.at("level").str())) + " " + f.at("area").str() + "：" +
+                   f.at("title").str() + "\n";
     }
-    for (const std::wstring& w : written) std::printf("输出文件：%s\n", utf8(w).c_str());
+    for (const std::wstring& w : written) summary += "输出文件：" + utf8(w) + "\n";
+    printOut(summary);
 
     return (executed > 0 && succeeded == 0) ? 2 : 0;
 }
 
 }  // namespace
+
+static void printErr(const std::string& text) { writeStream(STD_ERROR_HANDLE, text); }
+
 }  // namespace ed
 
 int main() {
@@ -411,16 +447,13 @@ int main() {
         return ed::canaryChildMain(rest);
     }
 
-    SetConsoleOutputCP(CP_UTF8);
     int rc = 2;
     try {
         rc = ed::realMain(args);
     } catch (const std::exception& e) {
-        std::fprintf(stderr, "运行失败：%s\n", e.what());
+        ed::printErr(std::string("运行失败：") + e.what() + "\n");
         rc = 2;
     }
-    std::fflush(stdout);
-    std::fflush(stderr);
     // 超时被放弃的工作线程可能仍在运行，立即退出。
     ExitProcess(static_cast<UINT>(rc));
 }

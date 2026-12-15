@@ -690,6 +690,7 @@ void anProbeNet(const Json& d, Collector& c) {
                    "目标：" + url, "probe_net");
         }
         const Json& tcp = t.at("tcp");
+        bool tcpAllFailed = false;
         if (dnsOk && tcp.size() > 0) {
             bool anyOk = false;
             std::vector<std::string> lines;
@@ -698,15 +699,72 @@ void anProbeNet(const Json& d, Collector& c) {
                 lines.push_back(r.at("ip").str() + ":" + std::to_string(r.at("port").i64()) + " " + errText(r));
             }
             if (!anyOk) {
+                tcpAllFailed = true;
                 c.high(area, "TCP 连接全部失败：" + host + "（尝试了 " + num(tcp.size()) + " 个地址）",
                        joinLines(lines), "probe_net");
             }
         }
+        const std::string target = host.empty() ? url : host;
         const Json& direct = t.at("http_direct");
         const Json& viaProxy = t.at("http_proxy");
-        if (direct.at("ok").isBool() && !direct.at("ok").boolean() && viaProxy.at("ok").boolean()) {
+        const Json& curlRes = t.at("curl");
+        const bool directOk = direct.at("ok").isBool() && direct.at("ok").boolean();
+        const bool directFailed = direct.at("ok").isBool() && !direct.at("ok").boolean();
+        const bool proxyTried = viaProxy.isObject() && viaProxy.at("ok").isBool();
+        const bool proxyOk = proxyTried && viaProxy.at("ok").boolean();
+        const bool proxyFailed = proxyTried && !viaProxy.at("ok").boolean();
+        const bool curlTried = curlRes.isObject() && curlRes.at("ok").isBool();
+        const bool curlOk = curlTried && curlRes.at("ok").boolean();
+        const bool curlFailed = curlTried && !curlRes.at("ok").boolean();
+        const bool directTlsInvalid = direct.at("tls").isObject() && direct.at("tls").at("validated").isBool() &&
+                                      !direct.at("tls").at("validated").boolean();
+        const bool proxyTlsInvalid = viaProxy.at("tls").isObject() && viaProxy.at("tls").at("validated").isBool() &&
+                                     !viaProxy.at("tls").at("validated").boolean();
+
+        if (directFailed && proxyOk) {
             c.warn(area, "直连失败但经代理成功，访问 " + url + " 必须走代理",
                    "直连错误：" + errText(direct) + "\n代理：" + viaProxy.at("via_proxy").str(), "probe_net");
+        }
+        if (directOk && curlFailed) {
+            const std::string cerr = errText(curlRes);
+            c.warn(area,
+                   "WinHTTP 直连成功但 libcurl 请求失败：" + target + (cerr.empty() ? std::string() : "（" + cerr + "）"),
+                   "目标：" + url +
+                       "\n使用自建证书库或 libcurl 的程序可能无法连接（常见于不信任系统证书库中的企业或安全软件根证书）。",
+                   "probe_net");
+        } else if (directFailed && !proxyOk && curlOk) {
+            c.warn(area, "WinHTTP 直连失败但 libcurl 请求成功：" + target,
+                   "目标：" + url + "\nWinHTTP 直连错误：" + errText(direct) +
+                       "\n可能是系统 WinHTTP 的 TLS 协议版本或密码套件不受服务端支持。",
+                   "probe_net");
+        }
+
+        if (!proxyTried) {
+            if (directFailed && !curlOk && !dnsFailed && !tcpAllFailed && !directTlsInvalid) {
+                const std::string derr = errText(direct);
+                c.high(area, "HTTP 请求失败：" + target + (derr.empty() ? std::string() : "（" + derr + "）"),
+                       "目标：" + url, "probe_net");
+            }
+        } else if (directOk && proxyFailed && !proxyTlsInvalid) {
+            const std::string perr = errText(viaProxy);
+            const std::string paddr = viaProxy.at("via_proxy").str();
+            c.warn(area,
+                   "经系统代理请求失败（直连成功）：" + target + (perr.empty() ? std::string() : "（" + perr + "）"),
+                   joinLines({"目标：" + url, paddr.empty() ? std::string() : "代理：" + paddr}), "probe_net");
+        } else if (directFailed && proxyFailed) {
+            const std::string paddr = viaProxy.at("via_proxy").str();
+            if (!dnsFailed && !tcpAllFailed && !directTlsInvalid && !proxyTlsInvalid && !curlOk) {
+                c.high(area, "HTTP 请求失败（直连与代理均失败）：" + target,
+                       joinLines({"目标：" + url, "直连错误：" + errText(direct),
+                                  "代理" + (paddr.empty() ? std::string() : "（" + paddr + "）") + "错误：" +
+                                      errText(viaProxy)}),
+                       "probe_net");
+            } else if (!proxyTlsInvalid) {
+                const std::string perr = errText(viaProxy);
+                c.high(area,
+                       "经系统代理请求失败：" + target + (perr.empty() ? std::string() : "（" + perr + "）"),
+                       joinLines({"目标：" + url, paddr.empty() ? std::string() : "代理：" + paddr}), "probe_net");
+            }
         }
 
         struct Route {
